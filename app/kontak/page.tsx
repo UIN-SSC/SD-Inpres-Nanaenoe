@@ -96,7 +96,7 @@ export default async function KontakPage() {
               title={`Peta Lokasi ${profile.schoolName}`}
               src={
                 profile.mapsEmbedUrl ??
-                "https://www.google.com/maps?q=SDI+Nanaenoe,+PX4R%2BFC7,+Nanaenoe,+Kec.+Nanaet+Dubesi,+Kabupaten+Belu,+Nusa+Tenggara+Tim.&output=embed"
+                "https://www.google.com/maps?q=-9.2938386,124.9910543&z=17&output=embed"
               }
               className="w-full h-full border-0"
               loading="lazy"
@@ -105,10 +105,10 @@ export default async function KontakPage() {
           </div>
           <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs text-slate-600">
-              Titik Lokasi: <strong>SDI Nanaenoe (PX4R+FC7, Nanaenoe, Kec. Nanaet Duabesi, Kab. Belu)</strong>
+              Titik Lokasi: <strong>SDI Nanaenoe (-9.2938386, 124.9910543)</strong>
             </p>
             <a
-              href="https://www.google.com/maps/search/?api=1&query=SDI+Nanaenoe,+PX4R%2BFC7,+Nanaenoe,+Kec.+Nanaet+Dubesi,+Kabupaten+Belu,+Nusa+Tenggara+Tim."
+              href="https://www.google.com/maps/place/SDI+Nanaenoe/@-9.2938386,124.9910543,17z"
               target="_blank"
               rel="noopener noreferrer"
               className="text-xs font-bold text-[#13315C] hover:underline"

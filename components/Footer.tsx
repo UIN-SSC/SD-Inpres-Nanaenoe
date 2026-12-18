@@ -164,7 +164,7 @@ export default function Footer({ profile }: FooterProps) {
                 title={`Peta Lokasi ${profile.schoolName}`}
                 src={
                   profile.mapsEmbedUrl ??
-                  "https://www.google.com/maps?q=SDI+Nanaenoe,+PX4R%2BFC7,+Nanaenoe,+Kec.+Nanaet+Dubesi,+Kabupaten+Belu,+Nusa+Tenggara+Tim.&output=embed"
+                  "https://www.google.com/maps?q=-9.2938386,124.9910543&z=17&output=embed"
                 }
                 className="w-full h-full border-0"
                 loading="lazy"
