@@ -72,7 +72,7 @@ export default async function HomePage() {
           alt={`Gedung ${profile.schoolName}`}
           className="absolute inset-0 w-full h-full object-cover object-center"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0F2444]/75 via-[#0F2444]/45 to-[#0F2444]/20" />
+        <div className="absolute inset-0 bg-[#0F2444]/50" />
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 lg:py-28">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-7 space-y-6">
