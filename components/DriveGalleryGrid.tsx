@@ -20,6 +20,19 @@ export default function DriveGalleryGrid({ albums }: DriveGalleryGridProps) {
   useEffect(() => {
     if (!selectedAlbum) return;
 
+    if (selectedAlbum.photos && selectedAlbum.photos.length > 0) {
+      setFiles(
+        selectedAlbum.photos.map((dataUrl, idx) => ({
+          id: `pc-${idx}`,
+          name: `${selectedAlbum.title} - Foto ${idx + 1}`,
+          mimeType: "image/jpeg",
+          thumbnailLink: dataUrl,
+        }))
+      );
+      setLoading(false);
+      return;
+    }
+
     let cancelled = false;
     async function loadFiles() {
       setLoading(true);
@@ -116,7 +129,9 @@ export default function DriveGalleryGrid({ albums }: DriveGalleryGridProps) {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {files.map((file) => {
             const isDemo = file.id.startsWith("demo-");
-            const imgSrc = isDemo
+            const imgSrc = file.thumbnailLink
+              ? file.thumbnailLink
+              : isDemo
               ? ""
               : `https://lh3.googleusercontent.com/d/${file.id}`;
 
@@ -193,7 +208,10 @@ export default function DriveGalleryGrid({ albums }: DriveGalleryGridProps) {
               ) : (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  src={`https://lh3.googleusercontent.com/d/${activeFile.id}`}
+                  src={
+                    activeFile.thumbnailLink ??
+                    `https://lh3.googleusercontent.com/d/${activeFile.id}`
+                  }
                   alt={activeFile.name}
                   className="max-h-[65vh] w-auto rounded-lg object-contain"
                 />

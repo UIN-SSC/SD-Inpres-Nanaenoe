@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import {
   addDoc,
   collection,
@@ -14,13 +14,25 @@ import {
 import { db } from "@/lib/firebase";
 import AdminAuthGuard from "@/components/AdminAuthGuard";
 import { DEFAULT_TEACHERS } from "@/lib/default-data";
+import { compressImageToDataUrl } from "@/lib/image-upload";
+import { getDriveImageUrl } from "@/lib/gdrive-urls";
 import type { Teacher } from "@/lib/types";
-import { Plus, Trash2, Edit3, Loader2, Sparkles, X } from "lucide-react";
+import {
+  Plus,
+  Trash2,
+  Edit3,
+  Loader2,
+  Sparkles,
+  X,
+  Upload,
+  UserCheck,
+} from "lucide-react";
 
 export default function AdminGuruPage() {
   const [teachers, setTeachers] = useState<Teacher[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState("");
@@ -71,6 +83,19 @@ export default function AdminGuruPage() {
     setClassAssigned(t.classAssigned);
     setPhotoDriveId(t.photoDriveId);
     setOrder(t.order);
+  }
+
+  async function handlePhotoUpload(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingPhoto(true);
+    try {
+      const dataUrl = await compressImageToDataUrl(file, 500, 0.82);
+      setPhotoDriveId(dataUrl);
+    } finally {
+      setUploadingPhoto(false);
+      e.target.value = "";
+    }
   }
 
   async function handleSubmit(e: FormEvent) {
@@ -124,6 +149,8 @@ export default function AdminGuruPage() {
       setSaving(false);
     }
   }
+
+  const previewPhoto = photoDriveId ? getDriveImageUrl(photoDriveId) : "";
 
   return (
     <AdminAuthGuard>
@@ -216,17 +243,56 @@ export default function AdminGuruPage() {
               </div>
             </div>
 
+            {/* Upload Foto Langsung dari PC */}
             <div>
-              <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
-                URL / Drive ID Foto (Opsional)
+              <label className="block text-xs font-bold uppercase text-slate-600 mb-2">
+                Foto Guru / Staf (Upload dari PC, Opsional)
               </label>
-              <input
-                type="text"
-                value={photoDriveId}
-                onChange={(e) => setPhotoDriveId(e.target.value)}
-                placeholder="ID File Google Drive atau URL https://..."
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
-              />
+              <div className="flex items-center gap-4">
+                <div className="w-20 h-20 rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0">
+                  {previewPhoto ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={previewPhoto}
+                      alt="Preview Foto"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <UserCheck className="w-8 h-8 text-slate-400" />
+                  )}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <label className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#13315C] text-white text-xs font-bold hover:bg-[#0F2444] transition-colors">
+                    {uploadingPhoto ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <Upload className="w-4 h-4" />
+                    )}
+                    <span>
+                      {uploadingPhoto ? "Memproses..." : "Pilih Foto dari PC"}
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handlePhotoUpload}
+                      disabled={uploadingPhoto}
+                      className="hidden"
+                    />
+                  </label>
+
+                  {photoDriveId && (
+                    <button
+                      type="button"
+                      onClick={() => setPhotoDriveId("")}
+                      className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-red-200 text-red-600 text-xs font-semibold hover:bg-red-50"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Hapus Foto</span>
+                    </button>
+                  )}
+                </div>
+              </div>
             </div>
 
             <button
@@ -277,40 +343,59 @@ export default function AdminGuruPage() {
             </p>
           ) : (
             <div className="divide-y divide-slate-100">
-              {teachers.map((t) => (
-                <div
-                  key={t.id}
-                  className="py-3.5 flex items-center justify-between gap-4"
-                >
-                  <div>
-                    <p className="font-bold text-slate-900 text-sm">
-                      {t.order}. {t.name}
-                    </p>
-                    <p className="text-xs text-slate-500">
-                      {t.role} • {t.classAssigned}
-                      {t.nipOptional ? ` • NIP: ${t.nipOptional}` : ""}
-                    </p>
+              {teachers.map((t) => {
+                const thumb = t.photoDriveId
+                  ? getDriveImageUrl(t.photoDriveId)
+                  : "";
+                return (
+                  <div
+                    key={t.id}
+                    className="py-3.5 flex items-center justify-between gap-4"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-full overflow-hidden bg-slate-100 flex items-center justify-center shrink-0">
+                        {thumb ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={thumb}
+                            alt={t.name}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <UserCheck className="w-5 h-5 text-slate-400" />
+                        )}
+                      </div>
+                      <div>
+                        <p className="font-bold text-slate-900 text-sm">
+                          {t.order}. {t.name}
+                        </p>
+                        <p className="text-xs text-slate-500">
+                          {t.role} • {t.classAssigned}
+                          {t.nipOptional ? ` • NIP: ${t.nipOptional}` : ""}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => startEdit(t)}
+                        className="p-2 rounded-lg text-[#13315C] hover:bg-slate-100"
+                        title="Edit"
+                      >
+                        <Edit3 className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(t.id)}
+                        className="p-2 rounded-lg text-red-600 hover:bg-red-50"
+                        title="Hapus"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => startEdit(t)}
-                      className="p-2 rounded-lg text-[#13315C] hover:bg-slate-100"
-                      title="Edit"
-                    >
-                      <Edit3 className="w-4 h-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(t.id)}
-                      className="p-2 rounded-lg text-red-600 hover:bg-red-50"
-                      title="Hapus"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>

@@ -3,10 +3,11 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import Link from "next/link";
 import { collection, doc, getDoc, getDocs, setDoc } from "firebase/firestore";
-import { auth, db } from "@/lib/firebase";
+import { db } from "@/lib/firebase";
 import AdminAuthGuard from "@/components/AdminAuthGuard";
 import { DEFAULT_SCHOOL_PROFILE } from "@/lib/default-data";
 import { getDriveImageUrl } from "@/lib/gdrive-urls";
+import { compressImageToDataUrl } from "@/lib/image-upload";
 import type { SchoolProfile } from "@/lib/types";
 import {
   CheckCircle2,
@@ -19,42 +20,6 @@ import {
   Upload,
   Trash2,
 } from "lucide-react";
-
-async function compressImageToDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const img = new Image();
-      img.onload = () => {
-        const maxSize = 600;
-        let { width, height } = img;
-        if (width > maxSize || height > maxSize) {
-          if (width > height) {
-            height = Math.round((height * maxSize) / width);
-            width = maxSize;
-          } else {
-            width = Math.round((width * maxSize) / height);
-            height = maxSize;
-          }
-        }
-        const canvas = document.createElement("canvas");
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) {
-          reject(new Error("Canvas not supported"));
-          return;
-        }
-        ctx.drawImage(img, 0, 0, width, height);
-        resolve(canvas.toDataURL("image/jpeg", 0.82));
-      };
-      img.onerror = () => reject(new Error("Gagal membaca gambar"));
-      img.src = String(reader.result);
-    };
-    reader.onerror = () => reject(new Error("Gagal membaca file"));
-    reader.readAsDataURL(file);
-  });
-}
 
 export default function AdminDashboardPage() {
   const [profile, setProfile] = useState<SchoolProfile>(DEFAULT_SCHOOL_PROFILE);
@@ -124,37 +89,13 @@ export default function AdminDashboardPage() {
     setUploadingPhoto(true);
     setPhotoStatus("");
     try {
-      // Coba unggah ke Google Drive terlebih dahulu jika sudah dikonfigurasi
-      const token = await auth?.currentUser?.getIdToken();
-      const formData = new FormData();
-      formData.append("file", file);
-
-      const res = await fetch("/api/drive/upload", {
-        method: "POST",
-        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-        body: formData,
-      });
-
-      if (res.ok) {
-        const data = await res.json();
-        const driveId = data.file?.id ?? "";
-        if (driveId) {
-          setProfile((prev) => ({ ...prev, principalPhotoDriveId: driveId }));
-          setPhotoStatus(
-            "Foto berhasil diunggah ke Google Drive. Jangan lupa klik Simpan!"
-          );
-          return;
-        }
-      }
-
-      // Fallback otomatis: kompres & simpan langsung ke Firestore agar langsung tampil
-      const compressedDataUrl = await compressImageToDataUrl(file);
+      const compressedDataUrl = await compressImageToDataUrl(file, 600, 0.82);
       setProfile((prev) => ({
         ...prev,
         principalPhotoDriveId: compressedDataUrl,
       }));
       setPhotoStatus(
-        "Foto berhasil diproses. Klik Simpan Perubahan untuk menayangkan di beranda."
+        "Foto dari PC berhasil dipilih. Klik Simpan Semua Perubahan untuk menayangkan di beranda."
       );
     } catch {
       setPhotoStatus("Gagal memproses foto. Pastikan format gambar valid (JPG/PNG).");

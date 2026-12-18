@@ -54,6 +54,7 @@ export interface GalleryAlbum {
   type: "photo" | "video";
   featured: boolean;
   description?: string;
+  photos?: string[];
 }
 
 export interface SchoolDocument {

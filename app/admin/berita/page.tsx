@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import {
   addDoc,
   collection,
@@ -15,8 +15,19 @@ import {
 import { auth, db } from "@/lib/firebase";
 import AdminAuthGuard from "@/components/AdminAuthGuard";
 import { DEFAULT_POSTS } from "@/lib/default-data";
+import { compressImageToDataUrl } from "@/lib/image-upload";
+import { getDriveImageUrl } from "@/lib/gdrive-urls";
 import type { Post, PostCategory } from "@/lib/types";
-import { Edit3, Loader2, Plus, Sparkles, Trash2, X } from "lucide-react";
+import {
+  Edit3,
+  Image as ImageIcon,
+  Loader2,
+  Plus,
+  Sparkles,
+  Trash2,
+  Upload,
+  X,
+} from "lucide-react";
 
 function slugify(text: string): string {
   return text
@@ -29,6 +40,7 @@ export default function AdminBeritaPage() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingCover, setUploadingCover] = useState(false);
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [title, setTitle] = useState("");
@@ -90,6 +102,19 @@ export default function AdminBeritaPage() {
     setCoverDriveId(post.coverDriveId);
   }
 
+  async function handleCoverUpload(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingCover(true);
+    try {
+      const dataUrl = await compressImageToDataUrl(file, 900, 0.8);
+      setCoverDriveId(dataUrl);
+    } finally {
+      setUploadingCover(false);
+      e.target.value = "";
+    }
+  }
+
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (!db) return;
@@ -149,6 +174,8 @@ export default function AdminBeritaPage() {
       setSaving(false);
     }
   }
+
+  const previewCover = coverDriveId ? getDriveImageUrl(coverDriveId) : "";
 
   return (
     <AdminAuthGuard>
@@ -216,17 +243,56 @@ export default function AdminBeritaPage() {
               />
             </div>
 
+            {/* Upload Foto Cover langsung dari PC */}
             <div>
-              <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
-                URL atau ID File Cover Google Drive (Opsional)
+              <label className="block text-xs font-bold uppercase text-slate-600 mb-2">
+                Foto Cover Berita (Upload dari PC, Opsional)
               </label>
-              <input
-                type="text"
-                value={coverDriveId}
-                onChange={(e) => setCoverDriveId(e.target.value)}
-                placeholder="Contoh: 1A2B3C4D5E... atau https://..."
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
-              />
+              <div className="flex flex-wrap items-center gap-4">
+                <div className="w-28 h-20 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0">
+                  {previewCover ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={previewCover}
+                      alt="Cover Preview"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <ImageIcon className="w-7 h-7 text-slate-400" />
+                  )}
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <label className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#13315C] text-white text-xs font-bold hover:bg-[#0F2444] transition-colors">
+                    {uploadingCover ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <Upload className="w-4 h-4" />
+                    )}
+                    <span>
+                      {uploadingCover ? "Memproses..." : "Pilih Foto dari PC"}
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleCoverUpload}
+                      disabled={uploadingCover}
+                      className="hidden"
+                    />
+                  </label>
+
+                  {coverDriveId && (
+                    <button
+                      type="button"
+                      onClick={() => setCoverDriveId("")}
+                      className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-red-200 text-red-600 text-xs font-semibold hover:bg-red-50"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Hapus</span>
+                    </button>
+                  )}
+                </div>
+              </div>
             </div>
 
             <div>
