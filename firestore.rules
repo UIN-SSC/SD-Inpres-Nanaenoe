@@ -26,6 +26,14 @@ service cloud.firestore {
       allow read: if true;
       allow write: if isAdmin();
     }
+    match /achievements/{document=**} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /extracurriculars/{document=**} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
 
     // Koleksi PPDB & Pesan Kontak: create publik, read/update/delete hanya admin
     match /ppdb_registrations/{document=**} {

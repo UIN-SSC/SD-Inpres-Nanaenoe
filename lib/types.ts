@@ -105,3 +105,19 @@ export interface DriveFileItem {
   createdTime?: string;
   size?: string;
 }
+
+export interface Achievement {
+  id: string;
+  year: string;
+  title: string;
+  category: string;
+  level: string;
+}
+
+export interface Extracurricular {
+  id: string;
+  name: string;
+  schedule: string;
+  coach: string;
+  desc: string;
+}

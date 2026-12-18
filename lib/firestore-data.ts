@@ -10,13 +10,17 @@ import {
 } from "firebase/firestore";
 import { db, isFirebaseConfigured } from "./firebase";
 import {
+  DEFAULT_ACHIEVEMENTS,
   DEFAULT_DOCUMENTS,
+  DEFAULT_EXTRACURRICULARS,
   DEFAULT_GALLERIES,
   DEFAULT_POSTS,
   DEFAULT_SCHOOL_PROFILE,
   DEFAULT_TEACHERS,
 } from "./default-data";
 import type {
+  Achievement,
+  Extracurricular,
   GalleryAlbum,
   Post,
   SchoolDocument,
@@ -198,5 +202,44 @@ export async function getDocuments(
     return category
       ? DEFAULT_DOCUMENTS.filter((docItem) => docItem.category === category)
       : DEFAULT_DOCUMENTS;
+  }
+}
+
+export async function getAchievements(): Promise<Achievement[]> {
+  if (!isFirebaseConfigured || !db) {
+    return DEFAULT_ACHIEVEMENTS;
+  }
+
+  try {
+    const q = query(collection(db, "achievements"), orderBy("year", "desc"));
+    const snap = await getDocs(q);
+    if (snap.empty) {
+      return DEFAULT_ACHIEVEMENTS;
+    }
+    return snap.docs.map((d) => ({
+      id: d.id,
+      ...(d.data() as Omit<Achievement, "id">),
+    }));
+  } catch {
+    return DEFAULT_ACHIEVEMENTS;
+  }
+}
+
+export async function getExtracurriculars(): Promise<Extracurricular[]> {
+  if (!isFirebaseConfigured || !db) {
+    return DEFAULT_EXTRACURRICULARS;
+  }
+
+  try {
+    const snap = await getDocs(collection(db, "extracurriculars"));
+    if (snap.empty) {
+      return DEFAULT_EXTRACURRICULARS;
+    }
+    return snap.docs.map((d) => ({
+      id: d.id,
+      ...(d.data() as Omit<Extracurricular, "id">),
+    }));
+  } catch {
+    return DEFAULT_EXTRACURRICULARS;
   }
 }

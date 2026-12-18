@@ -5,6 +5,8 @@ import type {
   GalleryAlbum,
   SchoolDocument,
   DriveFileItem,
+  Achievement,
+  Extracurricular,
 } from "./types";
 
 export const DEFAULT_SCHOOL_PROFILE: SchoolProfile = {
@@ -237,5 +239,67 @@ export const DEFAULT_DRIVE_DEMO_FILES: DriveFileItem[] = [
     name: "Pentas Tari Likurai Hari Guru.jpg",
     mimeType: "image/jpeg",
     createdTime: "2026-11-25T10:20:00.000Z",
+  },
+];
+
+export const DEFAULT_ACHIEVEMENTS: Achievement[] = [
+  {
+    id: "ach-1",
+    year: "2026",
+    title: "Juara 1 Lomba Tari Tradisional Likurai Tingkat Kecamatan",
+    category: "Seni & Budaya",
+    level: "Kecamatan Nanaet Duabesi",
+  },
+  {
+    id: "ach-2",
+    year: "2025",
+    title: "Juara 2 Lomba Cerdas Cermat SD",
+    category: "Akademik",
+    level: "Kabupaten Belu",
+  },
+  {
+    id: "ach-3",
+    year: "2025",
+    title: "Juara 1 Atletik Lari 60 Meter Putra O2SN SD",
+    category: "Olahraga",
+    level: "Kecamatan Nanaet Duabesi",
+  },
+  {
+    id: "ach-4",
+    year: "2024",
+    title: "Regu Penggalang Tergiat Jambore Ranting",
+    category: "Kepramukaan",
+    level: "Kwartir Ranting",
+  },
+];
+
+export const DEFAULT_EXTRACURRICULARS: Extracurricular[] = [
+  {
+    id: "eks-1",
+    name: "Pramuka (Siaga & Penggalang)",
+    schedule: "Setiap Jumat, 15.00 – 16.30 WITA",
+    coach: "Petrus Paulus Mau, S.Pd.",
+    desc: "Melatih kemandirian, kepemimpinan, tali-temali, baris-berbaris, serta kepedulian terhadap lingkungan.",
+  },
+  {
+    id: "eks-2",
+    name: "Olahraga (Atletik & Sepak Bola Mini)",
+    schedule: "Setiap Rabu & Sabtu Pagi",
+    coach: "Tim Guru PJOK",
+    desc: "Menyalurkan bakat fisik siswa sekaligus mempersiapkan tim sekolah untuk ajang O2SN tingkat kecamatan dan kabupaten.",
+  },
+  {
+    id: "eks-3",
+    name: "Kesenian Daerah & Paduan Suara",
+    schedule: "Setiap Kamis, 14.30 – 16.00 WITA",
+    coach: "Fransiska Romana Hoar, S.Pd.",
+    desc: "Latihan tari tradisional Likurai, seni musik daerah, dan paduan suara siswa untuk acara seremonial dan festival budaya.",
+  },
+  {
+    id: "eks-4",
+    name: "Klub Literasi & Bercerita",
+    schedule: "Setiap Selasa, 13.30 – 14.30 WITA",
+    coach: "Yohanes Baptista Kehi, S.Pd.",
+    desc: "Mengasah kemampuan membaca pemahaman, menulis cerita pendek, membaca puisi, dan keberanian berbicara di depan umum.",
   },
 ];
