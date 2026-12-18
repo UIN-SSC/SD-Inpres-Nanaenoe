@@ -192,11 +192,15 @@ export default function AdminDashboardPage() {
       const rawInput = (profile.backupDriveFolderId ?? "").trim();
       const match = rawInput.match(/folders\/([a-zA-Z0-9_-]+)/);
       const folderId = match ? match[1] : rawInput;
+      const scriptUrl = (profile.backupAppsScriptUrl ?? "").trim();
 
-      if (db && rawInput) {
+      if (db && (rawInput || scriptUrl)) {
         await setDoc(
           doc(db, "settings", "school_profile"),
-          { backupDriveFolderId: rawInput },
+          {
+            backupDriveFolderId: rawInput,
+            backupAppsScriptUrl: scriptUrl,
+          },
           { merge: true }
         );
       }
@@ -204,10 +208,36 @@ export default function AdminDashboardPage() {
       const fileName = `backup-sd-inpres-nanaenoe-${new Date()
         .toISOString()
         .slice(0, 10)}.json`;
-      const file = new File([JSON.stringify(data, null, 2)], fileName, {
+      const jsonContent = JSON.stringify(data, null, 2);
+      const token = await auth?.currentUser?.getIdToken();
+
+      // Jika URL Web App Apps Script diisi, kirim lewat Apps Script
+      if (scriptUrl) {
+        const res = await fetch("/api/backup-apps-script", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+          body: JSON.stringify({
+            scriptUrl,
+            folderId,
+            fileName,
+            content: jsonContent,
+          }),
+        });
+        const resJson = await res.json();
+        if (!res.ok) {
+          setBackupMsg(`Gagal via Apps Script: ${resJson.error ?? "Terjadi kesalahan"}`);
+        } else {
+          setBackupMsg("Backup berhasil masuk ke folder Google Drive via Apps Script!");
+        }
+        return;
+      }
+
+      const file = new File([jsonContent], fileName, {
         type: "application/json",
       });
-      const token = await auth?.currentUser?.getIdToken();
       const formData = new FormData();
       formData.append("file", file);
       formData.append("makePublic", "false");
@@ -667,26 +697,42 @@ export default function AdminDashboardPage() {
             </p>
           </div>
 
-          <div>
-            <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
-              Link Folder Google Drive Tujuan Backup
-            </label>
-            <input
-              type="text"
-              value={profile.backupDriveFolderId ?? ""}
-              onChange={(e) =>
-                setProfile({ ...profile, backupDriveFolderId: e.target.value })
-              }
-              placeholder="Tempel link folder Drive (https://drive.google.com/drive/folders/...)"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
-            />
-            <p className="text-[11px] text-slate-500 mt-1.5">
-              Pastikan folder tersebut sudah di-<strong>Share</strong> sebagai{" "}
-              <strong>Editor</strong> ke:{" "}
-              <code className="bg-slate-100 px-1.5 py-0.5 rounded">
-                firebase-adminsdk-fbsvc@sd-inpres-nanaenoe.iam.gserviceaccount.com
-              </code>
-            </p>
+          <div className="space-y-3">
+            <div>
+              <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
+                Link Folder Google Drive Tujuan Backup
+              </label>
+              <input
+                type="text"
+                value={profile.backupDriveFolderId ?? ""}
+                onChange={(e) =>
+                  setProfile({
+                    ...profile,
+                    backupDriveFolderId: e.target.value,
+                  })
+                }
+                placeholder="https://drive.google.com/drive/folders/..."
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
+                URL Web App Google Apps Script (Disarankan untuk Akun Gmail Biasa)
+              </label>
+              <input
+                type="text"
+                value={profile.backupAppsScriptUrl ?? ""}
+                onChange={(e) =>
+                  setProfile({
+                    ...profile,
+                    backupAppsScriptUrl: e.target.value,
+                  })
+                }
+                placeholder="https://script.google.com/macros/s/.../exec"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
+              />
+            </div>
           </div>
 
           {backupMsg && (
