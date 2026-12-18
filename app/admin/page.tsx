@@ -188,6 +188,19 @@ export default function AdminDashboardPage() {
     try {
       const data = await collectAllBackupData();
       if (!data) return;
+
+      const rawInput = (profile.backupDriveFolderId ?? "").trim();
+      const match = rawInput.match(/folders\/([a-zA-Z0-9_-]+)/);
+      const folderId = match ? match[1] : rawInput;
+
+      if (db && rawInput) {
+        await setDoc(
+          doc(db, "settings", "school_profile"),
+          { backupDriveFolderId: rawInput },
+          { merge: true }
+        );
+      }
+
       const fileName = `backup-sd-inpres-nanaenoe-${new Date()
         .toISOString()
         .slice(0, 10)}.json`;
@@ -198,6 +211,9 @@ export default function AdminDashboardPage() {
       const formData = new FormData();
       formData.append("file", file);
       formData.append("makePublic", "false");
+      if (folderId) {
+        formData.append("folderId", folderId);
+      }
 
       const res = await fetch("/api/drive/upload", {
         method: "POST",
@@ -208,7 +224,7 @@ export default function AdminDashboardPage() {
       if (!res.ok) {
         setBackupMsg(`Gagal backup ke Drive: ${resJson.error ?? "Drive belum aktif"}`);
       } else {
-        setBackupMsg(`Backup berhasil diunggah ke Google Drive (ID: ${resJson.file.id}).`);
+        setBackupMsg(`Backup berhasil diunggah ke folder Google Drive Anda (File ID: ${resJson.file.id}).`);
       }
     } catch {
       setBackupMsg("Gagal menghubungi endpoint Google Drive.");
@@ -646,7 +662,30 @@ export default function AdminDashboardPage() {
             </h2>
             <p className="text-xs text-slate-500 mt-1">
               Cadangkan seluruh data sekolah (profil, guru, berita, galeri,
-              dokumen, PPDB, dan pesan) ke PC atau langsung ke Google Drive.
+              dokumen, PPDB, dan pesan) ke PC atau langsung ke folder Google
+              Drive SD Inpres Nanaenoe.
+            </p>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
+              Link Folder Google Drive Tujuan Backup
+            </label>
+            <input
+              type="text"
+              value={profile.backupDriveFolderId ?? ""}
+              onChange={(e) =>
+                setProfile({ ...profile, backupDriveFolderId: e.target.value })
+              }
+              placeholder="Tempel link folder Drive (https://drive.google.com/drive/folders/...)"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
+            />
+            <p className="text-[11px] text-slate-500 mt-1.5">
+              Pastikan folder tersebut sudah di-<strong>Share</strong> sebagai{" "}
+              <strong>Editor</strong> ke:{" "}
+              <code className="bg-slate-100 px-1.5 py-0.5 rounded">
+                firebase-adminsdk-fbsvc@sd-inpres-nanaenoe.iam.gserviceaccount.com
+              </code>
             </p>
           </div>
 

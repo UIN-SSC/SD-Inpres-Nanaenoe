@@ -19,6 +19,7 @@ export interface SchoolProfile {
   vision: string;
   mission: string[];
   history?: string[];
+  backupDriveFolderId?: string;
   stats: SchoolStats;
 }
 
