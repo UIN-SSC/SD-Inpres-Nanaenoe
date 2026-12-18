@@ -30,7 +30,8 @@ export async function POST(request: NextRequest) {
 
     const res = await fetch(scriptUrl, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      redirect: "follow",
       body: JSON.stringify({
         folderId: folderId ?? "",
         fileName: fileName ?? "backup-sd-inpres-nanaenoe.json",
@@ -39,6 +40,16 @@ export async function POST(request: NextRequest) {
     });
 
     const text = await res.text();
+    if (text.trim().startsWith("<!DOCTYPE") || text.includes("Access Denied")) {
+      return NextResponse.json(
+        {
+          error:
+            "Akses ditolak oleh Google Apps Script. Pastikan pada Deploy Apps Script, 'Yang memiliki akses' (Who has access) diatur ke 'Siapa saja' (Anyone), bukan Hanya saya / Organisasi.",
+        },
+        { status: 403 }
+      );
+    }
+
     let parsed: Record<string, unknown> = {};
     try {
       parsed = JSON.parse(text);
