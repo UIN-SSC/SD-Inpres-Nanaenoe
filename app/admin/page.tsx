@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import Link from "next/link";
 import { collection, doc, getDoc, getDocs, setDoc } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { auth, db } from "@/lib/firebase";
 import AdminAuthGuard from "@/components/AdminAuthGuard";
 import { DEFAULT_SCHOOL_PROFILE } from "@/lib/default-data";
+import { getDriveImageUrl } from "@/lib/gdrive-urls";
 import type { SchoolProfile } from "@/lib/types";
 import {
   CheckCircle2,
@@ -15,7 +16,45 @@ import {
   Users,
   UserCheck,
   Mail,
+  Upload,
+  Trash2,
 } from "lucide-react";
+
+async function compressImageToDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxSize = 600;
+        let { width, height } = img;
+        if (width > maxSize || height > maxSize) {
+          if (width > height) {
+            height = Math.round((height * maxSize) / width);
+            width = maxSize;
+          } else {
+            width = Math.round((width * maxSize) / height);
+            height = maxSize;
+          }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          reject(new Error("Canvas not supported"));
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL("image/jpeg", 0.82));
+      };
+      img.onerror = () => reject(new Error("Gagal membaca gambar"));
+      img.src = String(reader.result);
+    };
+    reader.onerror = () => reject(new Error("Gagal membaca file"));
+    reader.readAsDataURL(file);
+  });
+}
 
 export default function AdminDashboardPage() {
   const [profile, setProfile] = useState<SchoolProfile>(DEFAULT_SCHOOL_PROFILE);
@@ -27,7 +66,9 @@ export default function AdminDashboardPage() {
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [savedMsg, setSavedMsg] = useState("");
+  const [photoStatus, setPhotoStatus] = useState("");
 
   useEffect(() => {
     async function load() {
@@ -76,6 +117,53 @@ export default function AdminDashboardPage() {
     load();
   }, []);
 
+  async function handlePrincipalPhotoUpload(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadingPhoto(true);
+    setPhotoStatus("");
+    try {
+      // Coba unggah ke Google Drive terlebih dahulu jika sudah dikonfigurasi
+      const token = await auth?.currentUser?.getIdToken();
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const res = await fetch("/api/drive/upload", {
+        method: "POST",
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+        body: formData,
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        const driveId = data.file?.id ?? "";
+        if (driveId) {
+          setProfile((prev) => ({ ...prev, principalPhotoDriveId: driveId }));
+          setPhotoStatus(
+            "Foto berhasil diunggah ke Google Drive. Jangan lupa klik Simpan!"
+          );
+          return;
+        }
+      }
+
+      // Fallback otomatis: kompres & simpan langsung ke Firestore agar langsung tampil
+      const compressedDataUrl = await compressImageToDataUrl(file);
+      setProfile((prev) => ({
+        ...prev,
+        principalPhotoDriveId: compressedDataUrl,
+      }));
+      setPhotoStatus(
+        "Foto berhasil diproses. Klik Simpan Perubahan untuk menayangkan di beranda."
+      );
+    } catch {
+      setPhotoStatus("Gagal memproses foto. Pastikan format gambar valid (JPG/PNG).");
+    } finally {
+      setUploadingPhoto(false);
+      e.target.value = "";
+    }
+  }
+
   async function handleSave(e: FormEvent) {
     e.preventDefault();
     if (!db) return;
@@ -85,11 +173,16 @@ export default function AdminDashboardPage() {
       await setDoc(doc(db, "settings", "school_profile"), profile, {
         merge: true,
       });
-      setSavedMsg("Seluruh profil sekolah berhasil disimpan ke Firestore.");
+      setSavedMsg("Seluruh profil, foto & sambutan kepala sekolah berhasil disimpan.");
+      setPhotoStatus("");
     } finally {
       setSaving(false);
     }
   }
+
+  const previewImg = profile.principalPhotoDriveId
+    ? getDriveImageUrl(profile.principalPhotoDriveId)
+    : "";
 
   return (
     <AdminAuthGuard>
@@ -157,15 +250,15 @@ export default function AdminDashboardPage() {
           </Link>
         </div>
 
-        {/* Form Editor Profil Sekolah */}
+        {/* Form Editor Profil & Sambutan Kepala Sekolah */}
         <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
           <div>
             <h1 className="text-2xl font-extrabold text-[#13315C]">
-              Pengaturan Profil Sekolah
+              Profil Sekolah, Foto &amp; Sambutan Kepala Sekolah
             </h1>
             <p className="text-sm text-slate-500 mt-1">
-              Kelola identitas sekolah, sambutan kepala sekolah, visi &amp;
-              misi, sejarah, dan statistik yang tampil di website.
+              Unggah foto kepala sekolah, edit kata sambutan, identitas sekolah,
+              visi &amp; misi, dan statistik beranda.
             </p>
           </div>
 
@@ -175,13 +268,114 @@ export default function AdminDashboardPage() {
               <span>Memuat data profil...</span>
             </div>
           ) : (
-            <form onSubmit={handleSave} className="space-y-5">
+            <form onSubmit={handleSave} className="space-y-6">
               {savedMsg && (
                 <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>{savedMsg}</span>
                 </div>
               )}
+
+              {/* Bagian Khusus Foto & Kata Sambutan Kepala Sekolah */}
+              <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 sm:p-6 space-y-5">
+                <h2 className="text-base font-extrabold text-[#13315C]">
+                  Foto &amp; Kata Sambutan Kepala Sekolah
+                </h2>
+
+                <div className="flex flex-col sm:flex-row gap-6 items-start">
+                  {/* Preview Foto */}
+                  <div className="shrink-0 space-y-2">
+                    <div className="w-36 h-44 rounded-2xl overflow-hidden bg-gradient-to-br from-[#13315C] to-[#1B6B50] border-2 border-amber-300 flex items-center justify-center shadow-xs">
+                      {previewImg ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={previewImg}
+                          alt={profile.principalName}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <UserCheck className="w-12 h-12 text-amber-300" />
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#13315C] text-white text-xs font-bold hover:bg-[#0F2444] transition-colors">
+                        {uploadingPhoto ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Upload className="w-3.5 h-3.5" />
+                        )}
+                        <span>
+                          {uploadingPhoto ? "Mengunggah..." : "Upload Foto"}
+                        </span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handlePrincipalPhotoUpload}
+                          disabled={uploadingPhoto}
+                          className="hidden"
+                        />
+                      </label>
+
+                      {profile.principalPhotoDriveId && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setProfile({ ...profile, principalPhotoDriveId: "" })
+                          }
+                          title="Hapus Foto"
+                          className="p-1.5 rounded-lg text-red-600 hover:bg-red-50 border border-red-200"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Input Nama & Kata Sambutan */}
+                  <div className="flex-1 w-full space-y-4">
+                    {photoStatus && (
+                      <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium">
+                        {photoStatus}
+                      </div>
+                    )}
+
+                    <div>
+                      <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
+                        Nama Kepala Sekolah
+                      </label>
+                      <input
+                        type="text"
+                        value={profile.principalName}
+                        onChange={(e) =>
+                          setProfile({
+                            ...profile,
+                            principalName: e.target.value,
+                          })
+                        }
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
+                        Kata Sambutan Kepala Sekolah
+                      </label>
+                      <textarea
+                        rows={4}
+                        value={profile.principalWelcome}
+                        onChange={(e) =>
+                          setProfile({
+                            ...profile,
+                            principalWelcome: e.target.value,
+                          })
+                        }
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
@@ -263,56 +457,6 @@ export default function AdminDashboardPage() {
                   value={profile.address}
                   onChange={(e) =>
                     setProfile({ ...profile, address: e.target.value })
-                  }
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
-                    Nama Kepala Sekolah
-                  </label>
-                  <input
-                    type="text"
-                    value={profile.principalName}
-                    onChange={(e) =>
-                      setProfile({ ...profile, principalName: e.target.value })
-                    }
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
-                    URL / Drive ID Foto Kepala Sekolah
-                  </label>
-                  <input
-                    type="text"
-                    value={profile.principalPhotoDriveId}
-                    onChange={(e) =>
-                      setProfile({
-                        ...profile,
-                        principalPhotoDriveId: e.target.value,
-                      })
-                    }
-                    placeholder="ID File Drive atau URL https://..."
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
-                  Sambutan Kepala Sekolah
-                </label>
-                <textarea
-                  rows={3}
-                  value={profile.principalWelcome}
-                  onChange={(e) =>
-                    setProfile({
-                      ...profile,
-                      principalWelcome: e.target.value,
-                    })
                   }
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
                 />
