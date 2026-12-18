@@ -1,0 +1,100 @@
+export interface SchoolStats {
+  students: number;
+  teachers: number;
+  classrooms: number;
+  accreditation: string;
+}
+
+export interface SchoolProfile {
+  schoolName: string;
+  npsn?: string;
+  address: string;
+  whatsapp: string;
+  email: string;
+  operatingHours?: string;
+  mapsEmbedUrl?: string;
+  principalName: string;
+  principalWelcome: string;
+  principalPhotoDriveId: string;
+  vision: string;
+  mission: string[];
+  history?: string[];
+  stats: SchoolStats;
+}
+
+export interface Teacher {
+  id: string;
+  name: string;
+  nipOptional: string;
+  role: string;
+  classAssigned: string;
+  photoDriveId: string;
+  order: number;
+}
+
+export type PostCategory = "pengumuman" | "kegiatan" | "artikel";
+
+export interface Post {
+  id: string;
+  title: string;
+  slug: string;
+  category: PostCategory;
+  excerpt: string;
+  content: string;
+  coverDriveId: string;
+  publishedAt: string; // ISO string
+  authorUid: string;
+}
+
+export interface GalleryAlbum {
+  id: string;
+  title: string;
+  eventDate: string;
+  driveFolderId: string;
+  type: "photo" | "video";
+  featured: boolean;
+  description?: string;
+}
+
+export interface SchoolDocument {
+  id: string;
+  title: string;
+  category: "kalender" | "kurikulum" | "ppdb";
+  driveFileId: string;
+  updatedAt: string;
+}
+
+export type PpdbStatus = "pending" | "verified" | "accepted";
+
+export interface PpdbRegistration {
+  id: string;
+  studentName: string;
+  nik: string;
+  birthDate: string;
+  parentName: string;
+  phone: string;
+  address: string;
+  status: PpdbStatus;
+  createdAt: string;
+}
+
+export interface ContactMessage {
+  id: string;
+  senderName: string;
+  contact: string;
+  subject: string;
+  body: string;
+  isRead: boolean;
+  createdAt: string;
+}
+
+export interface DriveFileItem {
+  id: string;
+  name: string;
+  mimeType: string;
+  thumbnailLink?: string;
+  webViewLink?: string;
+  webContentLink?: string;
+  createdTime?: string;
+  size?: string;
+}

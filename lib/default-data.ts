@@ -1,0 +1,241 @@
+import type {
+  SchoolProfile,
+  Teacher,
+  Post,
+  GalleryAlbum,
+  SchoolDocument,
+  DriveFileItem,
+} from "./types";
+
+export const DEFAULT_SCHOOL_PROFILE: SchoolProfile = {
+  schoolName: "SD Inpres Nanaenoe",
+  npsn: "50301xxx",
+  address: "Desa Nanaenoe, Kecamatan Nanaet Duabesi, Kabupaten Belu, Nusa Tenggara Timur",
+  whatsapp: "6281234567890",
+  email: "info@sdinpresnanaenoe.sch.id",
+  operatingHours: "Senin – Sabtu, 07.00 – 13.00 WITA",
+  mapsEmbedUrl:
+    "https://www.google.com/maps?q=Belu,+Nusa+Tenggara+Timur&output=embed",
+  principalName: "Maria Goreti Bete, S.Pd.",
+  principalWelcome:
+    "Puji syukur kita panjatkan ke hadirat Tuhan Yang Maha Esa atas rahmat dan karunia-Nya, sehingga website resmi SD Inpres Nanaenoe dapat hadir sebagai jendela informasi, komunikasi, dan transparansi bagi seluruh orang tua, siswa, alumni, dan masyarakat luas. Kami berkomitmen mencetak generasi yang cerdas, berkarakter Pancasila, serta mencintai budaya dan lingkungan.",
+  principalPhotoDriveId: "",
+  vision:
+    "Terwujudnya peserta didik SD Inpres Nanaenoe yang beriman, berakhlak mulia, cerdas, terampil, dan berwawasan budaya serta lingkungan.",
+  mission: [
+    "Menanamkan nilai-nilai keimanan, ketakwaan, dan budi pekerti luhur dalam kehidupan sehari-hari di sekolah.",
+    "Melaksanakan pembelajaran aktif, kreatif, dan menyenangkan sesuai Kurikulum Merdeka yang berpihak pada murid.",
+    "Mengembangkan minat, bakat, dan prestasi siswa melalui kegiatan ekstrakurikuler Pramuka, olahraga, literasi, dan kesenian daerah.",
+    "Menciptakan lingkungan sekolah yang bersih, aman, inklusif, dan ramah anak.",
+    "Membangun sinergi yang harmonis antara sekolah, orang tua, komite, dan masyarakat sekitar.",
+  ],
+  history: [
+    "SD Inpres Nanaenoe didirikan sebagai bagian dari program Sekolah Dasar Instruksi Presiden (Inpres) untuk memperluas akses pendidikan dasar yang merata bagi anak-anak di wilayah Nanaenoe dan sekitarnya.",
+    "Sejak awal berdirinya, sekolah ini telah menjadi pusat pembelajaran dan pembinaan karakter generasi muda di Kabupaten Belu, melahirkan ribuan alumni yang berkarya di berbagai bidang.",
+    "Dengan semangat gotong royong antara tenaga pendidik, komite sekolah, dan pemerintah daerah, SD Inpres Nanaenoe terus berbenah meningkatkan mutu layanan pendidikan, sarana prasarana, serta pemanfaatan teknologi informasi.",
+  ],
+  stats: {
+    students: 186,
+    teachers: 14,
+    classrooms: 6,
+    accreditation: "B",
+  },
+};
+
+export const DEFAULT_TEACHERS: Teacher[] = [
+  {
+    id: "t-1",
+    name: "Maria Goreti Bete, S.Pd.",
+    nipOptional: "19740512 200501 2 008",
+    role: "Kepala Sekolah",
+    classAssigned: "Manajemen Sekolah",
+    photoDriveId: "",
+    order: 1,
+  },
+  {
+    id: "t-2",
+    name: "Yohanes Baptista Kehi, S.Pd.",
+    nipOptional: "19820319 200903 1 004",
+    role: "Guru Kelas VI & Koordinator Kurikulum",
+    classAssigned: "Kelas VI",
+    photoDriveId: "",
+    order: 2,
+  },
+  {
+    id: "t-3",
+    name: "Fransiska Romana Hoar, S.Pd.",
+    nipOptional: "19860814 201402 2 002",
+    role: "Guru Kelas V",
+    classAssigned: "Kelas V",
+    photoDriveId: "",
+    order: 3,
+  },
+  {
+    id: "t-4",
+    name: "Petrus Paulus Mau, S.Pd.",
+    nipOptional: "19891102 201903 1 005",
+    role: "Guru PJOK & Pembina Pramuka",
+    classAssigned: "Kelas I – VI",
+    photoDriveId: "",
+    order: 4,
+  },
+  {
+    id: "t-5",
+    name: "Agustina Lika, S.Pd.SD",
+    nipOptional: "19840425 201001 2 011",
+    role: "Guru Kelas I",
+    classAssigned: "Kelas I",
+    photoDriveId: "",
+    order: 5,
+  },
+  {
+    id: "t-6",
+    name: "Theresia Bui, S.Pd.",
+    nipOptional: "",
+    role: "Guru Kelas II",
+    classAssigned: "Kelas II",
+    photoDriveId: "",
+    order: 6,
+  },
+  {
+    id: "t-7",
+    name: "Marselinus Tae, S.Pd.",
+    nipOptional: "",
+    role: "Operator Sekolah & Tata Usaha",
+    classAssigned: "Administrasi",
+    photoDriveId: "",
+    order: 7,
+  },
+];
+
+export const DEFAULT_POSTS: Post[] = [
+  {
+    id: "p-1",
+    title: "Penerimaan Peserta Didik Baru (PPDB) Tahun Ajaran 2026/2027 Resmi Dibuka",
+    slug: "ppdb-tahun-ajaran-2026-2027-resmi-dibuka",
+    category: "pengumuman",
+    excerpt:
+      "Orang tua dan calon wali murid kini dapat mendaftarkan putra-putrinya secara daring melalui portal PPDB resmi SD Inpres Nanaenoe.",
+    content: `SD Inpres Nanaenoe resmi membuka Penerimaan Peserta Didik Baru (PPDB) untuk Tahun Ajaran 2026/2027. Pendaftaran terbuka bagi anak usia 6–7 tahun yang berdomisili di sekitar Desa Nanaenoe dan wilayah sekitarnya.\n\nPersyaratan umum yang perlu disiapkan meliputi:\n1. Fotokopi Akta Kelahiran calon peserta didik.\n2. Fotokopi Kartu Keluarga (KK).\n3. Fotokopi KTP Orang Tua/Wali.\n4. Pas foto berwarna ukuran 3x4 sebanyak 2 lembar.\n\nCalon orang tua/wali murid dapat mengisi formulir awal secara daring pada menu PPDB di website ini, kemudian melakukan verifikasi berkas fisik di sekretariat sekolah pada jam kerja (Senin–Sabtu, 07.30–12.00 WITA).`,
+    coverDriveId: "",
+    publishedAt: "2026-12-10T08:00:00.000Z",
+    authorUid: "admin",
+  },
+  {
+    id: "p-2",
+    title: "Peringatan Hari Guru Nasional & Pentas Seni Budaya Daerah di SD Inpres Nanaenoe",
+    slug: "peringatan-hari-guru-nasional-pentas-seni-budaya",
+    category: "kegiatan",
+    excerpt:
+      "Siswa-siswi menampilkan tarian tradisional Likurai dan pembacaan puisi sebagai bentuk apresiasi kepada seluruh bapak dan ibu guru.",
+    content: `Suasana penuh kehangatan menyelimuti halaman SD Inpres Nanaenoe pada perayaan Hari Guru Nasional. Acara diawali dengan upacara bendera yang khidmat, diikuti dengan pentas seni budaya daerah oleh siswa kelas I hingga kelas VI.\n\nPenampilan tarian tradisional dan paduan suara siswa mendapat sambutan meriah dari para guru, komite sekolah, dan orang tua murid yang hadir. Kegiatan ini bertujuan menumbuhkan rasa hormat kepada pendidik sekaligus melestarikan kekayaan budaya lokal Nusa Tenggara Timur.`,
+    coverDriveId: "",
+    publishedAt: "2026-11-25T09:30:00.000Z",
+    authorUid: "admin",
+  },
+  {
+    id: "p-3",
+    title: "Program Pojok Baca & Gerakan Literasi 15 Menit Sebelum Jam Pelajaran",
+    slug: "program-pojok-baca-gerakan-literasi-sekolah",
+    category: "artikel",
+    excerpt:
+      "Untuk meningkatkan minat baca sejak dini, setiap ruang kelas kini dilengkapi pojok baca tematik dengan koleksi buku cerita bergambar.",
+    content: `Kemampuan literasi merupakan fondasi utama keberhasilan belajar di tingkat dasar. SD Inpres Nanaenoe meluncurkan program Gerakan Literasi 15 Menit setiap pagi sebelum pelajaran dimulai.\n\nSetiap ruang kelas dilengkapi rak buku pojok baca berisi buku cerita rakyat, ensiklopedia anak, serta buku pengetahuan populer. Siswa juga diajak menceritakan kembali isi buku yang telah mereka baca setiap hari Jumat.`,
+    coverDriveId: "",
+    publishedAt: "2026-11-12T07:45:00.000Z",
+    authorUid: "admin",
+  },
+  {
+    id: "p-4",
+    title: "Jadwal Penilaian Akhir Semester (PAS) Ganjil & Pembagian Rapor",
+    slug: "jadwal-penilaian-akhir-semester-ganjil-dan-pembagian-rapor",
+    category: "pengumuman",
+    excerpt:
+      "Informasi lengkap mengenai pelaksanaan ujian semester ganjil, libur akhir semester, dan jadwal pengambilan rapor oleh orang tua.",
+    content: `Diberitahukan kepada seluruh orang tua/wali murid kelas I sampai kelas VI bahwa Penilaian Akhir Semester (PAS) Ganjil dilaksanakan pada minggu pertama bulan Desember, dilanjutkan dengan remedial dan pengolahan nilai.\n\nPembagian buku laporan hasil belajar (rapor) dijadwalkan pada hari Sabtu pukul 08.30 WITA. Diharapkan kehadiran orang tua/wali murid tepat waktu di ruang kelas masing-masing.`,
+    coverDriveId: "",
+    publishedAt: "2026-12-01T06:00:00.000Z",
+    authorUid: "admin",
+  },
+];
+
+export const DEFAULT_GALLERIES: GalleryAlbum[] = [
+  {
+    id: "g-1",
+    title: "Upacara Bendera & Perayaan HUT RI",
+    eventDate: "2026-08-17",
+    driveFolderId: "demo-hut-ri",
+    type: "photo",
+    featured: true,
+    description: "Dokumentasi upacara pengibaran bendera dan lomba tradisional bersama siswa.",
+  },
+  {
+    id: "g-2",
+    title: "Perkemahan Sabtu-Minggu (Persami) Pramuka",
+    eventDate: "2026-10-12",
+    driveFolderId: "demo-persami",
+    type: "photo",
+    featured: true,
+    description: "Kegiatan kepramukaan penggalang dan siaga untuk melatih kemandirian.",
+  },
+  {
+    id: "g-3",
+    title: "Pentas Seni & Tarian Daerah Belu",
+    eventDate: "2026-11-25",
+    driveFolderId: "demo-pentas-seni",
+    type: "photo",
+    featured: false,
+    description: "Penampilan seni tari tradisional dan paduan suara siswa SD Inpres Nanaenoe.",
+  },
+];
+
+export const DEFAULT_DOCUMENTS: SchoolDocument[] = [
+  {
+    id: "doc-1",
+    title: "Kalender Akademik SD Inpres Nanaenoe TA 2026/2027 (PDF)",
+    category: "kalender",
+    driveFileId: "",
+    updatedAt: "2026-07-10T00:00:00.000Z",
+  },
+  {
+    id: "doc-2",
+    title: "Panduan Implementasi Kurikulum Merdeka Tingkat SD (PDF)",
+    category: "kurikulum",
+    driveFileId: "",
+    updatedAt: "2026-07-15T00:00:00.000Z",
+  },
+  {
+    id: "doc-3",
+    title: "Brosur & Formulir Persyaratan PPDB 2026/2027 (PDF)",
+    category: "ppdb",
+    driveFileId: "",
+    updatedAt: "2026-12-05T00:00:00.000Z",
+  },
+];
+
+export const DEFAULT_DRIVE_DEMO_FILES: DriveFileItem[] = [
+  {
+    id: "demo-1",
+    name: "Upacara Bendera Senin Pagi.jpg",
+    mimeType: "image/jpeg",
+    createdTime: "2026-08-17T08:00:00.000Z",
+  },
+  {
+    id: "demo-2",
+    name: "Kegiatan Belajar Mengajar di Kelas.jpg",
+    mimeType: "image/jpeg",
+    createdTime: "2026-09-05T09:15:00.000Z",
+  },
+  {
+    id: "demo-3",
+    name: "Latihan Pramuka Lapangan Sekolah.jpg",
+    mimeType: "image/jpeg",
+    createdTime: "2026-10-12T15:30:00.000Z",
+  },
+  {
+    id: "demo-4",
+    name: "Pentas Tari Likurai Hari Guru.jpg",
+    mimeType: "image/jpeg",
+    createdTime: "2026-11-25T10:20:00.000Z",
+  },
+];

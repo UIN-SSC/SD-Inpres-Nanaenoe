@@ -1,0 +1,40 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null;
+    }
+
+    // Koleksi publik: baca publik, tulis hanya admin
+    match /settings/{document=**} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /teachers/{document=**} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /posts/{document=**} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /galleries/{document=**} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /documents/{document=**} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Koleksi PPDB & Pesan Kontak: create publik, read/update/delete hanya admin
+    match /ppdb_registrations/{document=**} {
+      allow create: if true;
+      allow read, update, delete: if isAdmin();
+    }
+    match /messages/{document=**} {
+      allow create: if true;
+      allow read, update, delete: if isAdmin();
+    }
+  }
+}
