@@ -12,12 +12,13 @@ import type {
 export const DEFAULT_SCHOOL_PROFILE: SchoolProfile = {
   schoolName: "SD Inpres Nanaenoe",
   npsn: "50301xxx",
-  address: "Desa Nanaenoe, Kecamatan Nanaet Duabesi, Kabupaten Belu, Nusa Tenggara Timur",
+  address:
+    "PX4R+FC7, Nanaenoe, Kec. Nanaet Duabesi, Kabupaten Belu, Nusa Tenggara Timur",
   whatsapp: "6281234567890",
   email: "info@sdinpresnanaenoe.sch.id",
   operatingHours: "Senin – Sabtu, 07.00 – 13.00 WITA",
   mapsEmbedUrl:
-    "https://www.google.com/maps?q=Belu,+Nusa+Tenggara+Timur&output=embed",
+    "https://www.google.com/maps?q=SDI+Nanaenoe,+PX4R%2BFC7,+Nanaenoe,+Kec.+Nanaet+Dubesi,+Kabupaten+Belu,+Nusa+Tenggara+Tim.&output=embed",
   principalName: "Maria Goreti Bete, S.Pd.",
   principalWelcome:
     "Puji syukur kita panjatkan ke hadirat Tuhan Yang Maha Esa atas rahmat dan karunia-Nya, sehingga website resmi SD Inpres Nanaenoe dapat hadir sebagai jendela informasi, komunikasi, dan transparansi bagi seluruh orang tua, siswa, alumni, dan masyarakat luas. Kami berkomitmen mencetak generasi yang cerdas, berkarakter Pancasila, serta mencintai budaya dan lingkungan.",
