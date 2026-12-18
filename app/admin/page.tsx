@@ -3,7 +3,7 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import Link from "next/link";
 import { collection, doc, getDoc, getDocs, setDoc } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { auth, db } from "@/lib/firebase";
 import AdminAuthGuard from "@/components/AdminAuthGuard";
 import { DEFAULT_SCHOOL_PROFILE } from "@/lib/default-data";
 import { getDriveImageUrl } from "@/lib/gdrive-urls";
@@ -19,6 +19,8 @@ import {
   Mail,
   Upload,
   Trash2,
+  Download,
+  HardDrive,
 } from "lucide-react";
 
 export default function AdminDashboardPage() {
@@ -34,6 +36,8 @@ export default function AdminDashboardPage() {
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [savedMsg, setSavedMsg] = useState("");
   const [photoStatus, setPhotoStatus] = useState("");
+  const [backingUp, setBackingUp] = useState(false);
+  const [backupMsg, setBackupMsg] = useState("");
 
   useEffect(() => {
     async function load() {
@@ -118,6 +122,98 @@ export default function AdminDashboardPage() {
       setPhotoStatus("");
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function collectAllBackupData() {
+    if (!db) return null;
+    const [
+      profileSnap,
+      teachersSnap,
+      postsSnap,
+      galleriesSnap,
+      docsSnap,
+      ppdbSnap,
+      msgSnap,
+    ] = await Promise.all([
+      getDoc(doc(db, "settings", "school_profile")),
+      getDocs(collection(db, "teachers")),
+      getDocs(collection(db, "posts")),
+      getDocs(collection(db, "galleries")),
+      getDocs(collection(db, "documents")),
+      getDocs(collection(db, "ppdb_registrations")),
+      getDocs(collection(db, "messages")),
+    ]);
+
+    return {
+      exportedAt: new Date().toISOString(),
+      school_profile: profileSnap.exists() ? profileSnap.data() : null,
+      teachers: teachersSnap.docs.map((d) => ({ id: d.id, ...d.data() })),
+      posts: postsSnap.docs.map((d) => ({ id: d.id, ...d.data() })),
+      galleries: galleriesSnap.docs.map((d) => ({ id: d.id, ...d.data() })),
+      documents: docsSnap.docs.map((d) => ({ id: d.id, ...d.data() })),
+      ppdb_registrations: ppdbSnap.docs.map((d) => ({ id: d.id, ...d.data() })),
+      messages: msgSnap.docs.map((d) => ({ id: d.id, ...d.data() })),
+    };
+  }
+
+  async function handleDownloadBackup() {
+    setBackingUp(true);
+    setBackupMsg("");
+    try {
+      const data = await collectAllBackupData();
+      if (!data) return;
+      const blob = new Blob([JSON.stringify(data, null, 2)], {
+        type: "application/json",
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `backup-sd-inpres-nanaenoe-${new Date()
+        .toISOString()
+        .slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      setBackupMsg("File backup JSON berhasil diunduh ke PC Anda.");
+    } catch {
+      setBackupMsg("Gagal membuat file backup.");
+    } finally {
+      setBackingUp(false);
+    }
+  }
+
+  async function handleBackupToDrive() {
+    setBackingUp(true);
+    setBackupMsg("");
+    try {
+      const data = await collectAllBackupData();
+      if (!data) return;
+      const fileName = `backup-sd-inpres-nanaenoe-${new Date()
+        .toISOString()
+        .slice(0, 10)}.json`;
+      const file = new File([JSON.stringify(data, null, 2)], fileName, {
+        type: "application/json",
+      });
+      const token = await auth?.currentUser?.getIdToken();
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("makePublic", "false");
+
+      const res = await fetch("/api/drive/upload", {
+        method: "POST",
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+        body: formData,
+      });
+      const resJson = await res.json();
+      if (!res.ok) {
+        setBackupMsg(`Gagal backup ke Drive: ${resJson.error ?? "Drive belum aktif"}`);
+      } else {
+        setBackupMsg(`Backup berhasil diunggah ke Google Drive (ID: ${resJson.file.id}).`);
+      }
+    } catch {
+      setBackupMsg("Gagal menghubungi endpoint Google Drive.");
+    } finally {
+      setBackingUp(false);
     }
   }
 
@@ -540,6 +636,47 @@ export default function AdminDashboardPage() {
               </button>
             </form>
           )}
+        </div>
+
+        {/* Backup Data Website */}
+        <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-4">
+          <div>
+            <h2 className="text-lg font-extrabold text-[#13315C]">
+              Backup Data Website &amp; Google Drive
+            </h2>
+            <p className="text-xs text-slate-500 mt-1">
+              Cadangkan seluruh data sekolah (profil, guru, berita, galeri,
+              dokumen, PPDB, dan pesan) ke PC atau langsung ke Google Drive.
+            </p>
+          </div>
+
+          {backupMsg && (
+            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-800">
+              {backupMsg}
+            </div>
+          )}
+
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={handleDownloadBackup}
+              disabled={backingUp}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#13315C] text-white text-xs font-bold hover:bg-[#0F2444] disabled:opacity-60"
+            >
+              <Download className="w-4 h-4" />
+              <span>{backingUp ? "Memproses..." : "Unduh Backup JSON ke PC"}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleBackupToDrive}
+              disabled={backingUp}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1B6B50] text-white text-xs font-bold hover:bg-[#14533e] disabled:opacity-60"
+            >
+              <HardDrive className="w-4 h-4" />
+              <span>{backingUp ? "Mengunggah..." : "Backup ke Google Drive"}</span>
+            </button>
+          </div>
         </div>
       </div>
     </AdminAuthGuard>
