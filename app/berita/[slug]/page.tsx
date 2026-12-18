@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Calendar, Tag } from "lucide-react";
 import { getPostBySlug } from "@/lib/firestore-data";
-import { getDriveImageUrl } from "@/lib/gdrive";
+import { getDriveImageUrl } from "@/lib/gdrive-urls";
 
 export const dynamic = "force-dynamic";
 

@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, BookOpen, Calendar, Search } from "lucide-react";
 import type { Post, PostCategory } from "@/lib/types";
-import { getDriveImageUrl } from "@/lib/gdrive";
+import { getDriveImageUrl } from "@/lib/gdrive-urls";
 
 interface BeritaListClientProps {
   posts: Post[];

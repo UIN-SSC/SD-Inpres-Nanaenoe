@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import AnnouncementTicker from "@/components/AnnouncementTicker";
 import { getPosts, getSchoolProfile } from "@/lib/firestore-data";
-import { getDriveImageUrl } from "@/lib/gdrive";
+import { getDriveImageUrl } from "@/lib/gdrive-urls";
 
 export const dynamic = "force-dynamic";
 

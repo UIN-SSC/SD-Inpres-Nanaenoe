@@ -1,7 +1,7 @@
 import PageHeader from "@/components/PageHeader";
 import PpdbFormClient from "@/components/PpdbFormClient";
 import { getDocuments } from "@/lib/firestore-data";
-import { getDriveDownloadUrl } from "@/lib/gdrive";
+import { getDriveDownloadUrl } from "@/lib/gdrive-urls";
 import { CheckCircle2, Download, FileText, ShieldAlert } from "lucide-react";
 
 export const dynamic = "force-dynamic";

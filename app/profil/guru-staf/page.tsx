@@ -1,6 +1,6 @@
 import PageHeader from "@/components/PageHeader";
 import { getTeachers } from "@/lib/firestore-data";
-import { getDriveImageUrl } from "@/lib/gdrive";
+import { getDriveImageUrl } from "@/lib/gdrive-urls";
 import { UserCheck, GraduationCap } from "lucide-react";
 
 export const dynamic = "force-dynamic";

@@ -1,6 +1,6 @@
 import PageHeader from "@/components/PageHeader";
 import { getDocuments } from "@/lib/firestore-data";
-import { getDriveDownloadUrl } from "@/lib/gdrive";
+import { getDriveDownloadUrl } from "@/lib/gdrive-urls";
 import { Calendar, Download, FileText } from "lucide-react";
 
 export const dynamic = "force-dynamic";
