@@ -17,6 +17,9 @@ import {
   Newspaper,
   Image as ImageIcon,
   Users,
+  UserCheck,
+  FileText,
+  ExternalLink,
   LogOut,
   ShieldCheck,
   Loader2,
@@ -30,6 +33,8 @@ interface AdminAuthGuardProps {
 const ADMIN_NAV = [
   { href: "/admin", label: "Ringkasan & Profil", icon: LayoutDashboard },
   { href: "/admin/berita", label: "Berita & Agenda", icon: Newspaper },
+  { href: "/admin/guru", label: "Data Guru & Staf", icon: UserCheck },
+  { href: "/admin/dokumen", label: "Dokumen & PDF", icon: FileText },
   { href: "/admin/galeri", label: "Galeri & Drive", icon: ImageIcon },
   { href: "/admin/ppdb", label: "PPDB & Pesan", icon: Users },
 ];
@@ -238,10 +243,19 @@ export default function AdminAuthGuard({ children }: AdminAuthGuardProps) {
               );
             })}
 
+            <Link
+              href="/"
+              target="_blank"
+              className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-[#1B6B50] hover:bg-emerald-50 transition-colors mt-2"
+            >
+              <ExternalLink className="w-4 h-4" />
+              <span>Lihat Website Publik</span>
+            </Link>
+
             <button
               type="button"
               onClick={handleLogout}
-              className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-red-600 hover:bg-red-50 transition-colors mt-2"
+              className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-red-600 hover:bg-red-50 transition-colors"
             >
               <LogOut className="w-4 h-4" />
               <span>Keluar</span>
