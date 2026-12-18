@@ -31,7 +31,12 @@ export default async function RootLayout({
   return (
     <html lang="id" className={plusJakarta.variable}>
       <body className="min-h-screen flex flex-col bg-slate-50 text-slate-900 antialiased">
-        <Navbar schoolName={profile.schoolName} whatsapp={profile.whatsapp} />
+        <Navbar
+          schoolName={profile.schoolName}
+          whatsapp={profile.whatsapp}
+          facebookUrl={profile.facebookUrl}
+          instagramUrl={profile.instagramUrl}
+        />
         <main className="flex-1">{children}</main>
         <Footer profile={profile} />
       </body>

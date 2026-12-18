@@ -545,6 +545,85 @@ export default function AdminDashboardPage() {
                 />
               </div>
 
+              {/* Pengaturan Media Sosial (Facebook & Instagram) */}
+              <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 space-y-4">
+                <div>
+                  <h2 className="text-base font-extrabold text-[#13315C]">
+                    Media Sosial &amp; Auto-Post Facebook
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Link Facebook &amp; Instagram akan tampil di pojok kanan atas
+                    website. Isi Page ID &amp; Token jika ingin berita otomatis
+                    ter-posting ke Halaman Facebook sekolah.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
+                      Link Halaman Facebook
+                    </label>
+                    <input
+                      type="url"
+                      value={profile.facebookUrl ?? ""}
+                      onChange={(e) =>
+                        setProfile({ ...profile, facebookUrl: e.target.value })
+                      }
+                      placeholder="https://www.facebook.com/sdinpresnanaenoe"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
+                      Link Instagram Sekolah
+                    </label>
+                    <input
+                      type="url"
+                      value={profile.instagramUrl ?? ""}
+                      onChange={(e) =>
+                        setProfile({ ...profile, instagramUrl: e.target.value })
+                      }
+                      placeholder="https://www.instagram.com/sdinpresnanaenoe"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
+                      Facebook Page ID (Opsional untuk Auto-Post)
+                    </label>
+                    <input
+                      type="text"
+                      value={profile.fbPageId ?? ""}
+                      onChange={(e) =>
+                        setProfile({ ...profile, fbPageId: e.target.value })
+                      }
+                      placeholder="Contoh: 123456789012345"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
+                      Facebook Page Access Token (Opsional)
+                    </label>
+                    <input
+                      type="password"
+                      value={profile.fbPageAccessToken ?? ""}
+                      onChange={(e) =>
+                        setProfile({
+                          ...profile,
+                          fbPageAccessToken: e.target.value,
+                        })
+                      }
+                      placeholder="EAA..."
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm"
+                    />
+                  </div>
+                </div>
+              </div>
+
               <div>
                 <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
                   Visi Sekolah

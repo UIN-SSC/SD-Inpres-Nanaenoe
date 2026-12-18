@@ -21,6 +21,10 @@ export interface SchoolProfile {
   history?: string[];
   backupDriveFolderId?: string;
   backupAppsScriptUrl?: string;
+  facebookUrl?: string;
+  instagramUrl?: string;
+  fbPageId?: string;
+  fbPageAccessToken?: string;
   stats: SchoolStats;
 }
 

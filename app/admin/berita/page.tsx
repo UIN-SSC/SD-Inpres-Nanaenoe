@@ -6,6 +6,7 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDoc,
   getDocs,
   orderBy,
   query,
@@ -17,9 +18,10 @@ import AdminAuthGuard from "@/components/AdminAuthGuard";
 import { DEFAULT_POSTS } from "@/lib/default-data";
 import { compressImageToDataUrl } from "@/lib/image-upload";
 import { getDriveImageUrl } from "@/lib/gdrive-urls";
-import type { Post, PostCategory } from "@/lib/types";
+import type { Post, PostCategory, SchoolProfile } from "@/lib/types";
 import {
   Edit3,
+  Facebook,
   Image as ImageIcon,
   Loader2,
   Plus,
@@ -48,6 +50,8 @@ export default function AdminBeritaPage() {
   const [excerpt, setExcerpt] = useState("");
   const [content, setContent] = useState("");
   const [coverDriveId, setCoverDriveId] = useState("");
+  const [autoPostFb, setAutoPostFb] = useState(false);
+  const [fbStatus, setFbStatus] = useState("");
 
   async function loadPosts() {
     if (!db) {
@@ -119,7 +123,10 @@ export default function AdminBeritaPage() {
     e.preventDefault();
     if (!db) return;
     setSaving(true);
+    setFbStatus("");
     try {
+      const generatedSlug = `${slugify(title)}-${Date.now().toString().slice(-4)}`;
+
       if (editingId) {
         await updateDoc(doc(db, "posts", editingId), {
           title,
@@ -131,7 +138,7 @@ export default function AdminBeritaPage() {
       } else {
         await addDoc(collection(db, "posts"), {
           title,
-          slug: `${slugify(title)}-${Date.now().toString().slice(-4)}`,
+          slug: generatedSlug,
           category,
           excerpt,
           content,
@@ -139,6 +146,52 @@ export default function AdminBeritaPage() {
           publishedAt: serverTimestamp(),
           authorUid: auth?.currentUser?.uid ?? "admin",
         });
+
+        if (autoPostFb) {
+          try {
+            const profileSnap = await getDoc(
+              doc(db, "settings", "school_profile")
+            );
+            const profileData = profileSnap.exists()
+              ? (profileSnap.data() as Partial<SchoolProfile>)
+              : {};
+            const pageId = profileData.fbPageId ?? "";
+            const accessToken = profileData.fbPageAccessToken ?? "";
+
+            if (!pageId || !accessToken) {
+              setFbStatus(
+                "Berita tersimpan! Untuk auto-post ke Facebook, isi Facebook Page ID & Token di menu Ringkasan & Profil (atau klik tombol Bagikan ke FB di bawah)."
+              );
+            } else {
+              const token = await auth?.currentUser?.getIdToken();
+              const articleUrl = `${window.location.origin}/berita/${generatedSlug}`;
+              const fbRes = await fetch("/api/social/facebook", {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                },
+                body: JSON.stringify({
+                  pageId,
+                  accessToken,
+                  message: `${title}\n\n${excerpt}`,
+                  link: articleUrl,
+                  photoDataUrl: coverDriveId.startsWith("data:image/")
+                    ? coverDriveId
+                    : undefined,
+                }),
+              });
+              const fbJson = await fbRes.json();
+              if (fbRes.ok) {
+                setFbStatus("Berita berhasil diterbitkan & otomatis ter-posting ke Halaman Facebook!");
+              } else {
+                setFbStatus(`Berita tersimpan, namun gagal auto-post FB: ${fbJson.error}`);
+              }
+            }
+          } catch {
+            setFbStatus("Berita tersimpan, namun gagal menghubungi Facebook API.");
+          }
+        }
       }
       resetForm();
       await loadPosts();
@@ -308,6 +361,27 @@ export default function AdminBeritaPage() {
               />
             </div>
 
+            {!editingId && (
+              <label className="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={autoPostFb}
+                  onChange={(e) => setAutoPostFb(e.target.checked)}
+                  className="w-4 h-4 rounded border-slate-300 text-blue-600"
+                />
+                <Facebook className="w-4 h-4 text-blue-600" />
+                <span className="font-medium">
+                  Otomatis posting ke Halaman Facebook saat diterbitkan
+                </span>
+              </label>
+            )}
+
+            {fbStatus && (
+              <div className="p-3 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 text-xs font-medium">
+                {fbStatus}
+              </div>
+            )}
+
             <button
               type="submit"
               disabled={saving}
@@ -370,6 +444,17 @@ export default function AdminBeritaPage() {
                     </p>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
+                    <a
+                      href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
+                        `https://sdinpresnanaenoe.vercel.app/berita/${post.slug}`
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p-2 rounded-lg text-blue-600 hover:bg-blue-50"
+                      title="Bagikan ke Facebook"
+                    >
+                      <Facebook className="w-4 h-4" />
+                    </a>
                     <button
                       type="button"
                       onClick={() => startEdit(post)}

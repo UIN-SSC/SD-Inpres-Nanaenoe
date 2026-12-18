@@ -44,14 +44,18 @@ export default function Footer({ profile }: FooterProps) {
             </p>
             <div className="flex items-center gap-3 pt-1">
               <a
-                href="#"
+                href={profile.facebookUrl || "https://www.facebook.com/"}
+                target="_blank"
+                rel="noopener noreferrer"
                 aria-label="Facebook"
                 className="p-2 rounded-lg bg-white/10 hover:bg-amber-400 hover:text-slate-900 transition-colors"
               >
                 <Facebook className="w-4 h-4" />
               </a>
               <a
-                href="#"
+                href={profile.instagramUrl || "https://www.instagram.com/"}
+                target="_blank"
+                rel="noopener noreferrer"
                 aria-label="Instagram"
                 className="p-2 rounded-lg bg-white/10 hover:bg-amber-400 hover:text-slate-900 transition-colors"
               >

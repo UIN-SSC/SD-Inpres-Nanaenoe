@@ -10,11 +10,15 @@ import {
   X,
   Phone,
   ShieldCheck,
+  Facebook,
+  Instagram,
 } from "lucide-react";
 
 interface NavbarProps {
   schoolName: string;
   whatsapp: string;
+  facebookUrl?: string;
+  instagramUrl?: string;
 }
 
 const PROFIL_LINKS = [
@@ -32,7 +36,12 @@ const AKADEMIK_LINKS = [
   { label: "Prestasi Siswa", href: "/akademik/prestasi" },
 ];
 
-export default function Navbar({ schoolName, whatsapp }: NavbarProps) {
+export default function Navbar({
+  schoolName,
+  whatsapp,
+  facebookUrl,
+  instagramUrl,
+}: NavbarProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<"profil" | "akademik" | null>(null);
@@ -223,6 +232,30 @@ export default function Navbar({ schoolName, whatsapp }: NavbarProps) {
             >
               Info PPDB
             </Link>
+
+            {/* Ikon Facebook & Instagram di Pojok Kanan Atas */}
+            <div className="ml-2 pl-2 border-l border-slate-200 flex items-center gap-1.5">
+              <a
+                href={facebookUrl || "https://www.facebook.com/"}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Facebook SD Inpres Nanaenoe"
+                aria-label="Facebook"
+                className="p-2 rounded-lg text-blue-600 bg-blue-50 hover:bg-blue-600 hover:text-white transition-colors"
+              >
+                <Facebook className="w-4 h-4" />
+              </a>
+              <a
+                href={instagramUrl || "https://www.instagram.com/"}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Instagram SD Inpres Nanaenoe"
+                aria-label="Instagram"
+                className="p-2 rounded-lg text-pink-600 bg-pink-50 hover:bg-pink-600 hover:text-white transition-colors"
+              >
+                <Instagram className="w-4 h-4" />
+              </a>
+            </div>
           </nav>
 
           {/* Mobile Hamburger */}
