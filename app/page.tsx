@@ -64,15 +64,15 @@ export default async function HomePage() {
   return (
     <div>
       {/* 1. Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#0F2444] via-[#13315C] to-[#1B6B50] text-white">
-        <div
-          className="absolute inset-0 opacity-10"
-          style={{
-            backgroundImage:
-              "radial-gradient(circle at 20% 20%, #fbbf24 1px, transparent 1px), radial-gradient(circle at 80% 70%, #ffffff 1px, transparent 1px)",
-            backgroundSize: "40px 40px",
-          }}
+      <section className="relative overflow-hidden bg-[#0F2444] text-white">
+        {/* Foto Gedung Sekolah sebagai Background */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/hero-sekolah.jpg"
+          alt={`Gedung ${profile.schoolName}`}
+          className="absolute inset-0 w-full h-full object-cover object-center"
         />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#0F2444]/85 via-[#13315C]/75 to-[#1B6B50]/75" />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 lg:py-28">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-7 space-y-6">
