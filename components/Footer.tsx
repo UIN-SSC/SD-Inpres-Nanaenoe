@@ -26,8 +26,13 @@ export default function Footer({ profile }: FooterProps) {
           {/* Identitas Sekolah */}
           <div className="space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-400/40 flex items-center justify-center">
-                <GraduationCap className="w-6 h-6 text-amber-300" />
+              <div className="w-11 h-11 rounded-xl bg-white p-1 flex items-center justify-center shrink-0">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/logo-sekolah.webp"
+                  alt={`Logo ${profile.schoolName}`}
+                  className="w-full h-full object-contain"
+                />
               </div>
               <div>
                 <h3 className="font-bold text-white text-lg">

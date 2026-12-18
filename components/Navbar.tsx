@@ -83,9 +83,12 @@ export default function Navbar({
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-3 group">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#13315C] to-[#1B6B50] text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
-              <GraduationCap className="w-6 h-6 text-amber-300" />
-            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/logo-sekolah.webp"
+              alt={`Logo ${schoolName}`}
+              className="w-10 h-10 object-contain group-hover:scale-105 transition-transform"
+            />
             <div>
               <span className="block font-bold text-base sm:text-lg text-[#13315C] leading-tight">
                 {schoolName}

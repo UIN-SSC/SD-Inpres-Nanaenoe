@@ -19,6 +19,9 @@ export const metadata: Metadata = {
   description:
     "Website resmi SD Inpres Nanaenoe. Informasi profil sekolah, kurikulum, kalender akademik, berita kegiatan, galeri, dan Penerimaan Peserta Didik Baru (PPDB).",
   metadataBase: new URL("https://sdinpresnanaenoe.sch.id"),
+  icons: {
+    icon: "/images/logo-sekolah.webp",
+  },
 };
 
 export default async function RootLayout({
