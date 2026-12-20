@@ -35,6 +35,12 @@ export interface AgendaItem {
   note: string;
 }
 
+export interface CurriculumPhase {
+  id: string;
+  label: string;
+  desc: string;
+}
+
 export interface SchoolProfile {
   schoolName: string;
   npsn?: string;
@@ -55,6 +61,10 @@ export interface SchoolProfile {
   orgFooterDesc?: string;
   facilities?: FacilityItem[];
   academicAgenda?: AgendaItem[];
+  curriculumTitle?: string;
+  curriculumSubtitle?: string;
+  curriculumPhases?: CurriculumPhase[];
+  curriculumSubjects?: string;
   backupDriveFolderId?: string;
   backupAppsScriptUrl?: string;
   facebookUrl?: string;

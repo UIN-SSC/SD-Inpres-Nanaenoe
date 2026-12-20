@@ -10,6 +10,7 @@ import type {
   OrgUnit,
   FacilityItem,
   AgendaItem,
+  CurriculumPhase,
 } from "./types";
 
 export const DEFAULT_SCHOOL_PROFILE: SchoolProfile = {
@@ -490,5 +491,23 @@ export const DEFAULT_ACADEMIC_AGENDA: AgendaItem[] = [
     period: "Januari 2027",
     event: "Awal Masuk Semester Genap TA 2026/2027",
     note: "Minggu ke-1 Januari 2027",
+  },
+];
+
+export const DEFAULT_CURRICULUM_PHASES: CurriculumPhase[] = [
+  {
+    id: "phase-a",
+    label: "Fase A (Kelas I – II)",
+    desc: "Penguatan fondasi literasi awal, numerasi dasar, motorik halus, serta pembiasaan sikap positif melalui bermain sambil belajar.",
+  },
+  {
+    id: "phase-b",
+    label: "Fase B (Kelas III – IV)",
+    desc: "Pengenalan IPAS (Ilmu Pengetahuan Alam dan Sosial), pemahaman bacaan kritis, pemecahan masalah matematika, dan kerja kelompok.",
+  },
+  {
+    id: "phase-c",
+    label: "Fase C (Kelas V – VI)",
+    desc: "Pendalaman materi konseptual, projek P5 berbasis kearifan lokal, kemandirian belajar, dan kesiapan menuju jenjang SMP.",
   },
 ];

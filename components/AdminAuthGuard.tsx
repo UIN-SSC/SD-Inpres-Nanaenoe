@@ -37,7 +37,7 @@ const ADMIN_NAV = [
   { href: "/admin/profil-submenu", label: "Struktur, Sarana & Kalender", icon: Network },
   { href: "/admin/berita", label: "Berita & Agenda", icon: Newspaper },
   { href: "/admin/guru", label: "Data Guru & Staf", icon: UserCheck },
-  { href: "/admin/akademik", label: "Prestasi & Ekskul", icon: Trophy },
+  { href: "/admin/akademik", label: "Kurikulum, Prestasi & Ekskul", icon: Trophy },
   { href: "/admin/dokumen", label: "Dokumen & PDF", icon: FileText },
   { href: "/admin/galeri", label: "Galeri & Drive", icon: ImageIcon },
   { href: "/admin/ppdb", label: "PPDB & Pesan", icon: Users },

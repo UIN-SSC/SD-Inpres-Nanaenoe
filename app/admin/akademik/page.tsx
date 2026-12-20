@@ -6,23 +6,34 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDoc,
   getDocs,
   orderBy,
   query,
+  setDoc,
   updateDoc,
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import AdminAuthGuard from "@/components/AdminAuthGuard";
 import {
   DEFAULT_ACHIEVEMENTS,
+  DEFAULT_CURRICULUM_PHASES,
   DEFAULT_EXTRACURRICULARS,
 } from "@/lib/default-data";
-import type { Achievement, Extracurricular } from "@/lib/types";
+import type {
+  Achievement,
+  CurriculumPhase,
+  Extracurricular,
+  SchoolProfile,
+} from "@/lib/types";
 import {
+  BookOpen,
+  CheckCircle2,
   Compass,
   Edit3,
   Loader2,
   Plus,
+  Save,
   Sparkles,
   Trash2,
   Trophy,
@@ -34,6 +45,24 @@ export default function AdminAkademikPage() {
   const [extras, setExtras] = useState<Extracurricular[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+
+  // Form Kurikulum
+  const [currTitle, setCurrTitle] = useState(
+    "Struktur Kurikulum Merdeka (Fase A, B, & C)"
+  );
+  const [currSubtitle, setCurrSubtitle] = useState(
+    "Pembelajaran intrakurikuler dan Projek Penguatan Profil Pelajar Pancasila (P5)"
+  );
+  const [currSubjects, setCurrSubjects] = useState(
+    "Mata pelajaran mencakup Pendidikan Agama & Budi Pekerti, Pendidikan Pancasila, Bahasa Indonesia, Matematika, IPAS, PJOK, Seni Budaya, serta Muatan Lokal Bahasa/Budaya Daerah."
+  );
+  const [phases, setPhases] = useState<CurriculumPhase[]>(
+    DEFAULT_CURRICULUM_PHASES
+  );
+  const [editPhaseId, setEditPhaseId] = useState<string | null>(null);
+  const [phaseLabel, setPhaseLabel] = useState("");
+  const [phaseDesc, setPhaseDesc] = useState("");
+  const [currMsg, setCurrMsg] = useState("");
 
   // Form Prestasi
   const [editAchId, setEditAchId] = useState<string | null>(null);
@@ -55,10 +84,19 @@ export default function AdminAkademikPage() {
       return;
     }
     try {
-      const [achSnap, eksSnap] = await Promise.all([
+      const [achSnap, eksSnap, profileSnap] = await Promise.all([
         getDocs(query(collection(db, "achievements"), orderBy("year", "desc"))),
         getDocs(collection(db, "extracurriculars")),
+        getDoc(doc(db, "settings", "school_profile")),
       ]);
+
+      if (profileSnap.exists()) {
+        const pData = profileSnap.data() as Partial<SchoolProfile>;
+        if (pData.curriculumTitle) setCurrTitle(pData.curriculumTitle);
+        if (pData.curriculumSubtitle) setCurrSubtitle(pData.curriculumSubtitle);
+        if (pData.curriculumSubjects) setCurrSubjects(pData.curriculumSubjects);
+        if (pData.curriculumPhases?.length) setPhases(pData.curriculumPhases);
+      }
 
       setAchievements(
         achSnap.docs.map((d) => ({
@@ -80,6 +118,76 @@ export default function AdminAkademikPage() {
   useEffect(() => {
     loadData();
   }, []);
+
+  async function handleSaveCurriculumInfo(e: FormEvent) {
+    e.preventDefault();
+    if (!db) return;
+    setSaving(true);
+    setCurrMsg("");
+    try {
+      await setDoc(
+        doc(db, "settings", "school_profile"),
+        {
+          curriculumTitle: currTitle,
+          curriculumSubtitle: currSubtitle,
+          curriculumSubjects: currSubjects,
+          curriculumPhases: phases,
+        },
+        { merge: true }
+      );
+      setCurrMsg("Pengaturan Kurikulum Sekolah berhasil disimpan.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handlePhaseSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!db || !phaseLabel.trim()) return;
+    setSaving(true);
+    setCurrMsg("");
+    try {
+      const next = editPhaseId
+        ? phases.map((p) =>
+            p.id === editPhaseId
+              ? { ...p, label: phaseLabel, desc: phaseDesc }
+              : p
+          )
+        : [
+            ...phases,
+            { id: `phase-${Date.now()}`, label: phaseLabel, desc: phaseDesc },
+          ];
+      setPhases(next);
+      setEditPhaseId(null);
+      setPhaseLabel("");
+      setPhaseDesc("");
+      await setDoc(
+        doc(db, "settings", "school_profile"),
+        { curriculumPhases: next },
+        { merge: true }
+      );
+      setCurrMsg("Fase Kurikulum berhasil disimpan.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleDeletePhase(id: string) {
+    if (!db) return;
+    const next = phases.filter((p) => p.id !== id);
+    setPhases(next);
+    if (editPhaseId === id) {
+      setEditPhaseId(null);
+      setPhaseLabel("");
+      setPhaseDesc("");
+    }
+    await setDoc(
+      doc(db, "settings", "school_profile"),
+      { curriculumPhases: next },
+      { merge: true }
+    );
+    setCurrMsg("Fase Kurikulum berhasil dihapus.");
+  }
 
   function resetAchForm() {
     setEditAchId(null);
@@ -212,6 +320,164 @@ export default function AdminAkademikPage() {
   return (
     <AdminAuthGuard>
       <div className="space-y-8">
+        {/* Kelola Kurikulum Sekolah */}
+        <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-5">
+          <div className="flex items-center gap-2.5">
+            <BookOpen className="w-5 h-5 text-[#1B6B50]" />
+            <div>
+              <h2 className="text-xl font-extrabold text-[#13315C]">
+                Kelola Kurikulum Sekolah
+              </h2>
+              <p className="text-xs text-slate-500">
+                Ubah judul, struktur fase pembelajaran, dan daftar mata
+                pelajaran pada halaman Kurikulum.
+              </p>
+            </div>
+          </div>
+
+          {currMsg && (
+            <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <span>{currMsg}</span>
+            </div>
+          )}
+
+          <form
+            onSubmit={handleSaveCurriculumInfo}
+            className="space-y-3 border-b border-slate-100 pb-5"
+          >
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
+                  Judul Struktur Kurikulum
+                </label>
+                <input
+                  type="text"
+                  value={currTitle}
+                  onChange={(e) => setCurrTitle(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
+                  Subjudul Kurikulum
+                </label>
+                <input
+                  type="text"
+                  value={currSubtitle}
+                  onChange={(e) => setCurrSubtitle(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
+                Keterangan Mata Pelajaran
+              </label>
+              <textarea
+                rows={2}
+                value={currSubjects}
+                onChange={(e) => setCurrSubjects(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={saving}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#13315C] text-white font-bold text-xs hover:bg-[#0F2444] disabled:opacity-60"
+            >
+              <Save className="w-3.5 h-3.5" />
+              <span>Simpan Info Kurikulum</span>
+            </button>
+          </form>
+
+          <form onSubmit={handlePhaseSubmit} className="space-y-3">
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-bold uppercase text-slate-600">
+                {editPhaseId
+                  ? "Edit Fase / Kelompok Kelas"
+                  : "Tambah Fase / Kelompok Kelas"}
+              </p>
+              {editPhaseId && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditPhaseId(null);
+                    setPhaseLabel("");
+                    setPhaseDesc("");
+                  }}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-800"
+                >
+                  <X className="w-3.5 h-3.5" />
+                  <span>Batal</span>
+                </button>
+              )}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input
+                type="text"
+                required
+                placeholder="Nama Fase (Fase A: Kelas I – II)"
+                value={phaseLabel}
+                onChange={(e) => setPhaseLabel(e.target.value)}
+                className="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
+              />
+              <input
+                type="text"
+                required
+                placeholder="Deskripsi fokus pembelajaran..."
+                value={phaseDesc}
+                onChange={(e) => setPhaseDesc(e.target.value)}
+                className="sm:col-span-2 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={saving}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1B6B50] text-white font-bold text-xs hover:bg-[#14533e] disabled:opacity-60"
+            >
+              <Plus className="w-4 h-4" />
+              <span>{editPhaseId ? "Simpan Perubahan" : "Tambah Fase"}</span>
+            </button>
+          </form>
+
+          <div className="divide-y divide-slate-100">
+            {phases.map((p) => (
+              <div
+                key={p.id}
+                className="py-3 flex items-start justify-between gap-4"
+              >
+                <div>
+                  <p className="font-bold text-sm text-slate-800">{p.label}</p>
+                  <p className="text-xs text-slate-500 mt-0.5">{p.desc}</p>
+                </div>
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditPhaseId(p.id);
+                      setPhaseLabel(p.label);
+                      setPhaseDesc(p.desc);
+                    }}
+                    className="p-2 rounded-lg text-[#13315C] hover:bg-slate-100"
+                    title="Edit Fase"
+                  >
+                    <Edit3 className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDeletePhase(p.id)}
+                    className="p-2 rounded-lg text-red-600 hover:bg-red-50"
+                    title="Hapus Fase"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
         {/* Kelola Prestasi Siswa */}
         <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
