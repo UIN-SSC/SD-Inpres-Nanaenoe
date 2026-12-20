@@ -228,58 +228,157 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 2. Sambutan Kepala Sekolah */}
+      {/* 2. Sambutan Kepala Sekolah & Tautan Eksternal Kemendikdasmen */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-        <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-10 shadow-xs">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-4 flex justify-center">
-              <div className="w-56 h-64 sm:w-64 sm:h-72 rounded-2xl overflow-hidden bg-gradient-to-br from-[#13315C] to-[#1B6B50] border-4 border-amber-300/60 shadow-lg flex items-center justify-center">
-                {principalImg ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={principalImg}
-                    alt={profile.principalName}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <div className="text-center text-white p-6">
-                    <UserCheck className="w-16 h-16 mx-auto text-amber-300 mb-3" />
-                    <p className="text-sm font-bold">{profile.principalName}</p>
-                    <p className="text-xs text-slate-300 mt-1">
-                      Kepala Sekolah
-                    </p>
-                  </div>
-                )}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <div className="lg:col-span-9 bg-white rounded-3xl border border-slate-200 p-6 sm:p-10 shadow-xs flex items-center">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center w-full">
+              <div className="md:col-span-4 flex justify-center">
+                <div className="w-52 h-60 sm:w-56 sm:h-64 rounded-2xl overflow-hidden bg-gradient-to-br from-[#13315C] to-[#1B6B50] border-4 border-amber-300/60 shadow-lg flex items-center justify-center">
+                  {principalImg ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={principalImg}
+                      alt={profile.principalName}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="text-center text-white p-6">
+                      <UserCheck className="w-16 h-16 mx-auto text-amber-300 mb-3" />
+                      <p className="text-sm font-bold">{profile.principalName}</p>
+                      <p className="text-xs text-slate-300 mt-1">
+                        Kepala Sekolah
+                      </p>
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
 
-            <div className="lg:col-span-8 space-y-4">
-              <span className="inline-block text-xs font-bold uppercase tracking-wider text-[#1B6B50] bg-emerald-50 px-3 py-1 rounded-full">
-                Sambutan Kepala Sekolah
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#13315C]">
-                {profile.principalName}
-              </h2>
-              <p className="text-slate-600 leading-relaxed text-sm sm:text-base">
-                &ldquo;{profile.principalWelcome}&rdquo;
-              </p>
-              <div className="pt-2 flex flex-wrap gap-4">
-                <Link
-                  href="/profil/sejarah"
-                  className="inline-flex items-center gap-1.5 text-sm font-bold text-[#13315C] hover:text-[#1B6B50] transition-colors"
-                >
-                  <span>Baca Sejarah &amp; Profil Lengkap</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-                <Link
-                  href="/profil/guru-staf"
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-[#13315C] transition-colors"
-                >
-                  <span>Kenali Tenaga Pendidik →</span>
-                </Link>
+              <div className="md:col-span-8 space-y-4">
+                <span className="inline-block text-xs font-bold uppercase tracking-wider text-[#1B6B50] bg-emerald-50 px-3 py-1 rounded-full">
+                  Sambutan Kepala Sekolah
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-[#13315C]">
+                  {profile.principalName}
+                </h2>
+                <p className="text-slate-600 leading-relaxed text-sm sm:text-base">
+                  &ldquo;{profile.principalWelcome}&rdquo;
+                </p>
+                <div className="pt-2 flex flex-wrap gap-4">
+                  <Link
+                    href="/profil/sejarah"
+                    className="inline-flex items-center gap-1.5 text-sm font-bold text-[#13315C] hover:text-[#1B6B50] transition-colors"
+                  >
+                    <span>Baca Sejarah &amp; Profil Lengkap</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                  <Link
+                    href="/profil/guru-staf"
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-[#13315C] transition-colors"
+                  >
+                    <span>Kenali Tenaga Pendidik →</span>
+                  </Link>
+                </div>
               </div>
             </div>
           </div>
+
+          {/* Tautan Eksternal Kemendikdasmen di Samping Kanan */}
+          <aside className="lg:col-span-3 flex flex-col justify-between gap-4">
+            {/* 1. Verval Peserta Didik */}
+            <a
+              href="https://sso.data.kemendikdasmen.go.id/sys/login?appkey=348310F2-0262-4F5D-B7D1-41F92ECDCA93"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group bg-white rounded-2xl border border-slate-200 p-4 shadow-xs hover:border-[#13315C]/40 hover:shadow-md transition-all flex flex-col items-center text-center gap-2.5 flex-1 justify-center"
+            >
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-700 group-hover:text-[#13315C]">
+                VERVAL PESERTA DIDIK
+              </span>
+              <div className="flex items-center gap-2.5">
+                <svg
+                  viewBox="0 0 48 48"
+                  className="w-10 h-10 shrink-0"
+                  aria-hidden="true"
+                >
+                  <rect width="48" height="48" rx="10" fill="#60A5FA" fillOpacity="0.18" />
+                  <path d="M10 14c6-2 11 0 13 2v20c-2-2-7-3-13-1V14z" fill="#60A5FA" />
+                  <path d="M38 14c-6-2-11 0-13 2v20c2-2 7-3 13-1V14z" fill="#1E3A8A" />
+                </svg>
+                <div className="text-left leading-tight">
+                  <span className="block font-extrabold text-sm text-slate-900 group-hover:text-[#13315C]">
+                    Rumah
+                  </span>
+                  <span className="block font-extrabold text-sm text-slate-900 group-hover:text-[#13315C]">
+                    Pendidikan
+                  </span>
+                </div>
+              </div>
+            </a>
+
+            {/* 2. Verval PTK */}
+            <a
+              href="https://sso.data.kemendikdasmen.go.id/sys/login?appkey=213A9001-2650-47AF-85AC-DDEF05BD1C14&callback=https%3A%2F%2Fvervalptk.data.kemendikdasmen.go.id%2Flogin"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group bg-white rounded-2xl border border-slate-200 p-4 shadow-xs hover:border-[#13315C]/40 hover:shadow-md transition-all flex flex-col items-center text-center gap-2.5 flex-1 justify-center"
+            >
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-700 group-hover:text-[#13315C]">
+                VERVAL PTK
+              </span>
+              <div className="flex items-center gap-2.5">
+                <svg
+                  viewBox="0 0 48 48"
+                  className="w-10 h-10 shrink-0"
+                  aria-hidden="true"
+                >
+                  <rect width="48" height="48" rx="10" fill="#60A5FA" fillOpacity="0.18" />
+                  <path d="M10 14c6-2 11 0 13 2v20c-2-2-7-3-13-1V14z" fill="#60A5FA" />
+                  <path d="M38 14c-6-2-11 0-13 2v20c2-2 7-3 13-1V14z" fill="#1E3A8A" />
+                </svg>
+                <div className="text-left leading-tight">
+                  <span className="block font-extrabold text-sm text-slate-900 group-hover:text-[#13315C]">
+                    Rumah
+                  </span>
+                  <span className="block font-extrabold text-sm text-slate-900 group-hover:text-[#13315C]">
+                    Pendidikan
+                  </span>
+                </div>
+              </div>
+            </a>
+
+            {/* 3. PTK Datadik */}
+            <a
+              href="https://sso.datadik.kemendikdasmen.go.id/app/4031C604-124C-4057-8631-99E0152C4C70"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group bg-white rounded-2xl border border-slate-200 p-4 shadow-xs hover:border-[#13315C]/40 hover:shadow-md transition-all flex items-center justify-center gap-3 flex-1"
+            >
+              <svg
+                viewBox="0 0 48 48"
+                className="w-11 h-11 shrink-0"
+                aria-hidden="true"
+              >
+                <path
+                  d="M12 8h26v26h-8V16H12V8z"
+                  fill="#2563EB"
+                />
+                <path
+                  d="M10 18h14v14l-6 8h-8V18z"
+                  fill="#F59E0B"
+                />
+                <circle cx="24" cy="24" r="4" fill="#FFFFFF" />
+              </svg>
+              <div className="text-left">
+                <span className="block text-xs font-extrabold uppercase tracking-wider text-slate-900 group-hover:text-[#13315C]">
+                  PTK DATADIK
+                </span>
+                <span className="block text-[11px] text-slate-500">
+                  SSO Dapodik ↗
+                </span>
+              </div>
+            </a>
+          </aside>
         </div>
 
         {/* Baris Tenaga Pendidik (5 Card, Geser Otomatis Tiap 10 Detik) */}

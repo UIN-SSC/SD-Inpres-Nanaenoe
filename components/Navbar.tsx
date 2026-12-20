@@ -12,7 +12,6 @@ import {
   ShieldCheck,
   Facebook,
   Instagram,
-  Database,
 } from "lucide-react";
 
 interface NavbarProps {
@@ -59,15 +58,6 @@ export default function Navbar({
             Portal Informasi Resmi &amp; PPDB Online {schoolName}
           </p>
           <div className="flex items-center gap-4">
-            <a
-              href="https://sp.datadik.kemendikdasmen.go.id/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-amber-300 hover:text-amber-200 transition-colors"
-            >
-              <Database className="w-3.5 h-3.5" />
-              <span>Manajemen Dapodik</span>
-            </a>
             <a
               href={`https://wa.me/${whatsapp}`}
               target="_blank"
