@@ -50,7 +50,7 @@ export default function Navbar({
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   return (
-    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs">
+    <header className="relative z-40 bg-white border-b border-slate-200 shadow-xs">
       {/* Top Info Bar */}
       <div className="bg-[#13315C] text-white text-xs py-1.5 px-4">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
