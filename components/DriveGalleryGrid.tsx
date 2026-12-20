@@ -10,12 +10,36 @@ interface DriveGalleryGridProps {
 }
 
 export default function DriveGalleryGrid({ albums }: DriveGalleryGridProps) {
+  const [activeCategory, setActiveCategory] = useState<string>("Semua");
+  const categories = [
+    "Semua",
+    ...Array.from(
+      new Set(albums.map((a) => a.category || "Kegiatan Sekolah"))
+    ),
+  ];
+
+  const filteredAlbums =
+    activeCategory === "Semua"
+      ? albums
+      : albums.filter(
+          (a) => (a.category || "Kegiatan Sekolah") === activeCategory
+        );
+
   const [selectedAlbum, setSelectedAlbum] = useState<GalleryAlbum | null>(
     albums[0] ?? null
   );
   const [files, setFiles] = useState<DriveFileItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [activeFile, setActiveFile] = useState<DriveFileItem | null>(null);
+
+  function handleCategoryChange(cat: string) {
+    setActiveCategory(cat);
+    const nextList =
+      cat === "Semua"
+        ? albums
+        : albums.filter((a) => (a.category || "Kegiatan Sekolah") === cat);
+    setSelectedAlbum(nextList[0] ?? null);
+  }
 
   useEffect(() => {
     if (!selectedAlbum) return;
@@ -66,9 +90,27 @@ export default function DriveGalleryGrid({ albums }: DriveGalleryGridProps) {
 
   return (
     <div className="space-y-8">
+      {/* Filter Kategori Galeri */}
+      <div className="flex flex-wrap gap-2">
+        {categories.map((cat) => (
+          <button
+            key={cat}
+            type="button"
+            onClick={() => handleCategoryChange(cat)}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
+              activeCategory === cat
+                ? "bg-[#1B6B50] text-white"
+                : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-100"
+            }`}
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
+
       {/* Album Selector Tabs */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {albums.map((album) => {
+        {filteredAlbums.map((album) => {
           const isSelected = selectedAlbum?.id === album.id;
           return (
             <button
@@ -94,7 +136,7 @@ export default function DriveGalleryGrid({ albums }: DriveGalleryGridProps) {
                   ) : (
                     <ImageIcon className="w-3.5 h-3.5" />
                   )}
-                  {album.type === "video" ? "Video" : "Album Foto"}
+                  {album.category || (album.type === "video" ? "Video" : "Album Foto")}
                 </span>
                 <span
                   className={`text-xs ${

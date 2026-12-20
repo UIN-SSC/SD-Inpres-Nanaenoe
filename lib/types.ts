@@ -55,6 +55,7 @@ export interface Post {
 export interface GalleryAlbum {
   id: string;
   title: string;
+  category?: string;
   eventDate: string;
   driveFolderId: string;
   type: "photo" | "video";

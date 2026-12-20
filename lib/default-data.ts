@@ -166,6 +166,7 @@ export const DEFAULT_GALLERIES: GalleryAlbum[] = [
   {
     id: "g-1",
     title: "Upacara Bendera & Perayaan HUT RI",
+    category: "Kegiatan Sekolah",
     eventDate: "2026-08-17",
     driveFolderId: "demo-hut-ri",
     type: "photo",
@@ -175,6 +176,7 @@ export const DEFAULT_GALLERIES: GalleryAlbum[] = [
   {
     id: "g-2",
     title: "Perkemahan Sabtu-Minggu (Persami) Pramuka",
+    category: "Pramuka",
     eventDate: "2026-10-12",
     driveFolderId: "demo-persami",
     type: "photo",
@@ -184,6 +186,7 @@ export const DEFAULT_GALLERIES: GalleryAlbum[] = [
   {
     id: "g-3",
     title: "Pentas Seni & Tarian Daerah Belu",
+    category: "Seni & Budaya",
     eventDate: "2026-11-25",
     driveFolderId: "demo-pentas-seni",
     type: "photo",

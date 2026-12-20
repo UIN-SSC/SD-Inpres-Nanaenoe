@@ -16,9 +16,19 @@ import { compressImageToDataUrl } from "@/lib/image-upload";
 import type { GalleryAlbum } from "@/lib/types";
 import { Upload, Plus, Trash2, Loader2, X, CheckCircle2, FolderOpen } from "lucide-react";
 
+const GALLERY_CATEGORIES = [
+  "Kegiatan Sekolah",
+  "Pembelajaran & Kelas",
+  "Pramuka",
+  "Olahraga",
+  "Seni & Budaya",
+  "Lainnya",
+];
+
 export default function AdminGaleriPage() {
   const [albums, setAlbums] = useState<GalleryAlbum[]>([]);
   const [title, setTitle] = useState("");
+  const [category, setCategory] = useState("Kegiatan Sekolah");
   const [eventDate, setEventDate] = useState("");
   const [description, setDescription] = useState("");
   const [photos, setPhotos] = useState<string[]>([]);
@@ -74,6 +84,7 @@ export default function AdminGaleriPage() {
     try {
       await addDoc(collection(db, "galleries"), {
         title,
+        category,
         eventDate,
         description,
         driveFolderId: "pc-upload",
@@ -82,6 +93,7 @@ export default function AdminGaleriPage() {
         photos,
       });
       setTitle("");
+      setCategory("Kegiatan Sekolah");
       setEventDate("");
       setDescription("");
       setPhotos([]);
@@ -104,6 +116,7 @@ export default function AdminGaleriPage() {
     try {
       await addDoc(collection(db, "galleries"), {
         title: driveTitle,
+        category,
         eventDate: driveDate,
         driveFolderId,
         type: driveType,
@@ -166,7 +179,7 @@ export default function AdminGaleriPage() {
           </div>
 
           <form onSubmit={handleAddAlbum} className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
                   Judul Album Kegiatan *
@@ -179,6 +192,22 @@ export default function AdminGaleriPage() {
                   onChange={(e) => setTitle(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
                 />
+              </div>
+              <div>
+                <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
+                  Kategori *
+                </label>
+                <select
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"
+                >
+                  {GALLERY_CATEGORIES.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
+                </select>
               </div>
               <div>
                 <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
@@ -389,6 +418,9 @@ export default function AdminGaleriPage() {
                   className="py-3.5 flex items-center justify-between gap-4"
                 >
                   <div>
+                    <span className="inline-block text-[11px] font-bold uppercase text-[#1B6B50] mb-0.5">
+                      {album.category ?? "Kegiatan Sekolah"}
+                    </span>
                     <p className="font-semibold text-sm text-slate-800">
                       {album.title}
                     </p>
