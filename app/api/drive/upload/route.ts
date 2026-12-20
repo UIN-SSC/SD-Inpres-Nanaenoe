@@ -61,8 +61,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ file: uploaded }, { status: 201 });
   } catch (error) {
     console.error("Drive upload error:", error);
+    const detail = error instanceof Error ? error.message : String(error);
     return NextResponse.json(
-      { error: "Terjadi kesalahan saat mengunggah berkas." },
+      { error: `Gagal mengunggah ke Google Drive: ${detail}` },
       { status: 500 }
     );
   }

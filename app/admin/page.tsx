@@ -235,7 +235,13 @@ export default function AdminDashboardPage() {
             content: jsonContent,
           }),
         });
-        const resJson = await res.json();
+        const rawText = await res.text();
+        let resJson: { error?: string } = {};
+        try {
+          resJson = JSON.parse(rawText);
+        } catch {
+          resJson = { error: `HTTP ${res.status}: ${rawText.slice(0, 180)}` };
+        }
         if (!res.ok) {
           setBackupMsg(`Gagal via Apps Script: ${resJson.error ?? "Terjadi kesalahan"}`);
         } else {
@@ -259,14 +265,21 @@ export default function AdminDashboardPage() {
         headers: token ? { Authorization: `Bearer ${token}` } : undefined,
         body: formData,
       });
-      const resJson = await res.json();
+      const rawText = await res.text();
+      let resJson: { error?: string; file?: { id: string } } = {};
+      try {
+        resJson = JSON.parse(rawText);
+      } catch {
+        resJson = { error: `HTTP ${res.status}: ${rawText.slice(0, 180)}` };
+      }
       if (!res.ok) {
         setBackupMsg(`Gagal backup ke Drive: ${resJson.error ?? "Drive belum aktif"}`);
       } else {
-        setBackupMsg(`Backup berhasil diunggah ke folder Google Drive Anda (File ID: ${resJson.file.id}).`);
+        setBackupMsg(`Backup berhasil diunggah ke folder Google Drive Anda (File ID: ${resJson.file?.id ?? "-"}).`);
       }
-    } catch {
-      setBackupMsg("Gagal menghubungi endpoint Google Drive.");
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setBackupMsg(`Gagal menghubungi endpoint Google Drive: ${msg}`);
     } finally {
       setBackingUp(false);
     }
