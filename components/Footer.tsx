@@ -119,6 +119,16 @@ export default function Footer({ profile }: FooterProps) {
                   Pendaftaran PPDB Online
                 </Link>
               </li>
+              <li>
+                <a
+                  href="https://sp.datadik.kemendikdasmen.go.id/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-amber-300 transition-colors"
+                >
+                  Manajemen Dapodik (Kemendikdasmen) ↗
+                </a>
+              </li>
             </ul>
           </div>
 
