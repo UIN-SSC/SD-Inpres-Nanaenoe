@@ -53,7 +53,7 @@ export default function Navbar({
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs">
       {/* Top Info Bar */}
       <div className="bg-[#13315C] text-white text-xs py-1.5 px-4">
-        <div className="w-full px-2 sm:px-4 lg:px-6 flex flex-wrap items-center justify-between gap-2">
+        <div className="w-full px-2 sm:px-4 lg:px-6 flex flex-wrap items-center justify-center sm:justify-between gap-2 text-center sm:text-left">
           <p className="font-medium tracking-wide">
             Portal Informasi Resmi &amp; PPDB Online {schoolName}
           </p>
@@ -275,7 +275,7 @@ export default function Navbar({
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="lg:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-3">
+        <div className="lg:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-3 max-h-[calc(100vh-5.5rem)] overflow-y-auto pb-6">
           <Link
             href="/"
             onClick={() => setMobileOpen(false)}
@@ -344,10 +344,31 @@ export default function Navbar({
           <Link
             href="/ppdb"
             onClick={() => setMobileOpen(false)}
-            className="block text-center px-4 py-2.5 rounded-lg font-bold bg-[#1B6B50] text-white"
+            className="block text-center px-4 py-3 rounded-xl font-bold bg-[#1B6B50] text-white"
           >
             Pendaftaran PPDB Online
           </Link>
+
+          <div className="pt-2 flex items-center justify-center gap-3 border-t border-slate-100">
+            <a
+              href={facebookUrl || "https://www.facebook.com/"}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-blue-700 bg-blue-50"
+            >
+              <Facebook className="w-4 h-4" />
+              <span>Facebook</span>
+            </a>
+            <a
+              href={instagramUrl || "https://www.instagram.com/"}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-pink-700 bg-pink-50"
+            >
+              <Instagram className="w-4 h-4" />
+              <span>Instagram</span>
+            </a>
+          </div>
         </div>
       )}
     </header>

@@ -225,7 +225,7 @@ export default function AdminAuthGuard({ children }: AdminAuthGuardProps) {
             </p>
           </div>
 
-          <nav className="bg-white rounded-2xl border border-slate-200 p-2 shadow-xs space-y-1">
+          <nav className="bg-white rounded-2xl border border-slate-200 p-2 shadow-xs flex lg:flex-col overflow-x-auto lg:overflow-visible gap-1.5 lg:gap-1">
             {ADMIN_NAV.map((item) => {
               const Icon = item.icon;
               const active = pathname === item.href;
@@ -233,7 +233,7 @@ export default function AdminAuthGuard({ children }: AdminAuthGuardProps) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
+                  className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 transition-colors ${
                     active
                       ? "bg-[#13315C] text-white"
                       : "text-slate-700 hover:bg-slate-100"
@@ -248,7 +248,7 @@ export default function AdminAuthGuard({ children }: AdminAuthGuardProps) {
             <Link
               href="/"
               target="_blank"
-              className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-[#1B6B50] hover:bg-emerald-50 transition-colors mt-2"
+              className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-[#1B6B50] hover:bg-emerald-50 whitespace-nowrap shrink-0 transition-colors lg:mt-2"
             >
               <ExternalLink className="w-4 h-4" />
               <span>Lihat Website Publik</span>
@@ -258,7 +258,7 @@ export default function AdminAuthGuard({ children }: AdminAuthGuardProps) {
               href="https://sp.datadik.kemendikdasmen.go.id/"
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-[#13315C] hover:bg-slate-100 transition-colors"
+              className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-[#13315C] hover:bg-slate-100 whitespace-nowrap shrink-0 transition-colors"
             >
               <ExternalLink className="w-4 h-4" />
               <span>Manajemen Dapodik</span>
@@ -267,7 +267,7 @@ export default function AdminAuthGuard({ children }: AdminAuthGuardProps) {
             <button
               type="button"
               onClick={handleLogout}
-              className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-red-600 hover:bg-red-50 transition-colors"
+              className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-red-600 hover:bg-red-50 whitespace-nowrap shrink-0 transition-colors"
             >
               <LogOut className="w-4 h-4" />
               <span>Keluar</span>

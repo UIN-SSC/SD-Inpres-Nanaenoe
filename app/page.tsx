@@ -75,7 +75,7 @@ export default async function HomePage() {
           className="absolute inset-0 w-full h-full object-cover object-center"
         />
         <div className="absolute inset-0 bg-[#0F2444]/50" />
-        <div className="relative z-10 w-full px-4 sm:px-6 lg:px-10 py-16 sm:py-24 lg:py-28">
+        <div className="relative z-10 w-full px-4 sm:px-6 lg:px-10 py-12 sm:py-20 lg:py-28">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-7 space-y-6">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-amber-300 text-xs font-semibold">
@@ -284,7 +284,7 @@ export default async function HomePage() {
           </div>
 
           {/* Tautan Eksternal Kemendikdasmen di Samping Kanan */}
-          <aside className="lg:col-span-3 flex flex-col justify-between gap-4">
+          <aside className="lg:col-span-3 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-3 sm:gap-4">
             {/* 1. Verval Peserta Didik */}
             <a
               href="https://sso.data.kemendikdasmen.go.id/sys/login?appkey=348310F2-0262-4F5D-B7D1-41F92ECDCA93"
