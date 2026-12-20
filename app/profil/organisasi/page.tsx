@@ -21,10 +21,10 @@ function OrgCard({
 
   return (
     <div
-      className={`rounded-2xl border p-3.5 sm:p-4 shadow-xs flex flex-col items-center text-center gap-2 ${bg}`}
+      className={`rounded-2xl border p-3 shadow-xs flex flex-col items-center text-center gap-1.5 ${bg}`}
     >
       {unit.photoDataUrl ? (
-        <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-white shadow-sm shrink-0">
+        <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-white shadow-sm shrink-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={unit.photoDataUrl}
@@ -33,21 +33,21 @@ function OrgCard({
           />
         </div>
       ) : (
-        <div className="w-12 h-12 rounded-full bg-white border border-slate-200 flex items-center justify-center text-[#13315C] shrink-0">
+        <div className="w-11 h-11 rounded-full bg-white border border-slate-200 flex items-center justify-center text-[#13315C] shrink-0">
           {unit.level === "bawah" ? (
-            <Users className="w-6 h-6" />
+            <Users className="w-5 h-5" />
           ) : (
-            <UserCheck className="w-6 h-6" />
+            <UserCheck className="w-5 h-5" />
           )}
         </div>
       )}
 
       <div>
-        <h3 className="font-bold text-slate-900 text-xs sm:text-sm leading-snug">
+        <h3 className="font-bold text-slate-900 text-xs leading-snug">
           {unit.title}
         </h3>
         {unit.personName && (
-          <p className="text-xs font-bold text-[#1B6B50] mt-0.5">
+          <p className="text-[11px] font-bold text-[#1B6B50] mt-0.5 leading-tight">
             {unit.personName}
           </p>
         )}
@@ -67,30 +67,30 @@ function SpineBranchRow({
   variant?: "default" | "accent";
 }) {
   return (
-    <div className="w-full max-w-3xl grid grid-cols-1 md:grid-cols-[1fr_2px_1fr] items-center">
+    <div className="w-full max-w-xl grid grid-cols-1 md:grid-cols-[1fr_2px_1fr] items-center">
       {/* Kolom Kiri */}
       <div className="flex items-center justify-end">
         {side === "left" && (
-          <div className="w-full flex items-center">
-            <div className="flex-1">
+          <div className="w-full md:w-auto flex items-center justify-end">
+            <div className="w-full md:w-48">
               <OrgCard unit={unit} variant={variant} />
             </div>
-            <div className="hidden md:block w-8 lg:w-12 h-0.5 bg-slate-400 shrink-0" />
+            <div className="hidden md:block w-8 h-0.5 bg-slate-400 shrink-0" />
           </div>
         )}
       </div>
 
       {/* Garis Vertikal Tengah */}
       <div className="hidden md:flex justify-center self-stretch">
-        <div className="w-0.5 bg-slate-400 h-full min-h-[84px]" />
+        <div className="w-0.5 bg-slate-400 h-full min-h-[60px]" />
       </div>
 
       {/* Kolom Kanan */}
-      <div className="flex items-center justify-start mt-3 md:mt-0">
+      <div className="flex items-center justify-start mt-2.5 md:mt-0">
         {side === "right" && (
-          <div className="w-full flex items-center">
-            <div className="hidden md:block w-8 lg:w-12 h-0.5 bg-slate-400 shrink-0" />
-            <div className="flex-1">
+          <div className="w-full md:w-auto flex items-center justify-start">
+            <div className="hidden md:block w-8 h-0.5 bg-slate-400 shrink-0" />
+            <div className="w-full md:w-48">
               <OrgCard unit={unit} variant={variant} />
             </div>
           </div>
@@ -156,8 +156,8 @@ export default async function OrganisasiPage() {
         <div className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-10 shadow-xs">
           <div className="max-w-6xl mx-auto flex flex-col items-center">
             {/* 1. Kepala Sekolah (Puncak Tengah) */}
-            <div className="px-6 py-5 rounded-2xl bg-[#13315C] text-white shadow-md w-full max-w-xs flex flex-col items-center text-center gap-3">
-              <div className="w-24 h-24 rounded-full overflow-hidden border-2 border-amber-300 bg-white/10 flex items-center justify-center">
+            <div className="px-5 py-4 rounded-2xl bg-[#13315C] text-white shadow-md w-full max-w-[220px] flex flex-col items-center text-center gap-2.5">
+              <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-amber-300 bg-white/10 flex items-center justify-center">
                 {principalImg ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -170,20 +170,20 @@ export default async function OrganisasiPage() {
                 )}
               </div>
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-amber-300">
                   Kepala Sekolah
                 </p>
-                <p className="font-bold text-base sm:text-lg mt-0.5">
+                <p className="font-bold text-sm mt-0.5">
                   {profile.principalName}
                 </p>
               </div>
             </div>
 
             {/* Garis vertikal dari Kepala Sekolah */}
-            <div className="w-0.5 h-6 bg-slate-400" />
+            <div className="w-0.5 h-4 bg-slate-400" />
 
             {/* 2. Cabang Bertingkat: Ketua Komite (kanan) -> Bendahara (kiri) -> Operator (kanan) -> Kepala Perpus (kiri) */}
-            <div className="w-full flex flex-col items-center space-y-3 md:space-y-0">
+            <div className="w-full flex flex-col items-center space-y-2.5 md:space-y-0">
               {staggeredBranches.map((item) => (
                 <SpineBranchRow
                   key={item.unit.id}
@@ -195,7 +195,7 @@ export default async function OrganisasiPage() {
             </div>
 
             {/* Garis vertikal menuju barisan Wali Kelas */}
-            <div className="w-0.5 h-7 bg-slate-400" />
+            <div className="w-0.5 h-5 bg-slate-400" />
 
             {/* 3. Wali Kelas I - VI (Garis horizontal penuh dengan garis turun ke tiap kotak) */}
             {waliUnits.length > 0 && (
@@ -220,7 +220,7 @@ export default async function OrganisasiPage() {
                             }`}
                           />
                         </div>
-                        <div className="w-0.5 h-5 bg-slate-400" />
+                        <div className="w-0.5 h-4 bg-slate-400" />
                       </div>
                     ))}
                   </div>
@@ -231,47 +231,47 @@ export default async function OrganisasiPage() {
                     ))}
                   </div>
                 </div>
-                <div className="w-0.5 h-8 bg-slate-400" />
+                <div className="w-0.5 h-5 bg-slate-400" />
               </>
             )}
 
             {/* 4. Guru Mapel (kiri) & Guru Mapel PJOK (kanan) dengan garis cabang turun */}
             {mapelUnits.length > 0 && (
               <>
-                <div className="w-full max-w-2xl">
+                <div className="w-full max-w-md">
                   <div className="hidden sm:grid grid-cols-2">
                     <div className="flex flex-col items-center">
                       <div className="w-full flex items-center">
                         <div className="flex-1" />
                         <div className="h-0.5 flex-1 bg-slate-400" />
                       </div>
-                      <div className="w-0.5 h-5 bg-slate-400" />
+                      <div className="w-0.5 h-4 bg-slate-400" />
                     </div>
                     <div className="flex flex-col items-center">
                       <div className="w-full flex items-center">
                         <div className="h-0.5 flex-1 bg-slate-400" />
                         <div className="flex-1" />
                       </div>
-                      <div className="w-0.5 h-5 bg-slate-400" />
+                      <div className="w-0.5 h-4 bg-slate-400" />
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-8">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {mapelUnits.map((unit) => (
                       <OrgCard key={unit.id} unit={unit} />
                     ))}
                   </div>
                 </div>
-                <div className="w-0.5 h-8 bg-slate-400" />
+                <div className="w-0.5 h-5 bg-slate-400" />
               </>
             )}
 
             {/* 5. Siswa-Siswi -> Penjaga Sekolah -> Masyarakat */}
             {bawahUnits.length > 0 && (
-              <div className="w-full max-w-xs flex flex-col items-center">
+              <div className="w-full max-w-[200px] flex flex-col items-center">
                 {bawahUnits.map((unit, idx) => (
                   <div key={unit.id} className="w-full flex flex-col items-center">
-                    {idx > 0 && <div className="w-0.5 h-6 bg-slate-400" />}
+                    {idx > 0 && <div className="w-0.5 h-4 bg-slate-400" />}
                     <div className="w-full">
                       <OrgCard unit={unit} />
                     </div>
