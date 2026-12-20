@@ -9,6 +9,7 @@ import {
   getDocs,
   orderBy,
   query,
+  updateDoc,
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import AdminAuthGuard from "@/components/AdminAuthGuard";
@@ -17,7 +18,16 @@ import {
   DEFAULT_EXTRACURRICULARS,
 } from "@/lib/default-data";
 import type { Achievement, Extracurricular } from "@/lib/types";
-import { Loader2, Plus, Sparkles, Trash2, Trophy, Compass } from "lucide-react";
+import {
+  Compass,
+  Edit3,
+  Loader2,
+  Plus,
+  Sparkles,
+  Trash2,
+  Trophy,
+  X,
+} from "lucide-react";
 
 export default function AdminAkademikPage() {
   const [achievements, setAchievements] = useState<Achievement[]>([]);
@@ -26,12 +36,14 @@ export default function AdminAkademikPage() {
   const [saving, setSaving] = useState(false);
 
   // Form Prestasi
+  const [editAchId, setEditAchId] = useState<string | null>(null);
   const [achYear, setAchYear] = useState("2026");
   const [achTitle, setAchTitle] = useState("");
   const [achCategory, setAchCategory] = useState("Akademik");
   const [achLevel, setAchLevel] = useState("");
 
   // Form Ekstrakurikuler
+  const [editEksId, setEditEksId] = useState<string | null>(null);
   const [eksName, setEksName] = useState("");
   const [eksSchedule, setEksSchedule] = useState("");
   const [eksCoach, setEksCoach] = useState("");
@@ -69,19 +81,39 @@ export default function AdminAkademikPage() {
     loadData();
   }, []);
 
-  async function handleAddAchievement(e: FormEvent) {
+  function resetAchForm() {
+    setEditAchId(null);
+    setAchYear("2026");
+    setAchTitle("");
+    setAchCategory("Akademik");
+    setAchLevel("");
+  }
+
+  function startEditAch(a: Achievement) {
+    setEditAchId(a.id);
+    setAchYear(a.year);
+    setAchTitle(a.title);
+    setAchCategory(a.category);
+    setAchLevel(a.level);
+  }
+
+  async function handleAchievementSubmit(e: FormEvent) {
     e.preventDefault();
     if (!db) return;
     setSaving(true);
     try {
-      await addDoc(collection(db, "achievements"), {
+      const payload = {
         year: achYear,
         title: achTitle,
         category: achCategory,
         level: achLevel,
-      });
-      setAchTitle("");
-      setAchLevel("");
+      };
+      if (editAchId) {
+        await updateDoc(doc(db, "achievements", editAchId), payload);
+      } else {
+        await addDoc(collection(db, "achievements"), payload);
+      }
+      resetAchForm();
       await loadData();
     } finally {
       setSaving(false);
@@ -92,23 +124,42 @@ export default function AdminAkademikPage() {
     if (!db) return;
     await deleteDoc(doc(db, "achievements", id));
     setAchievements((prev) => prev.filter((item) => item.id !== id));
+    if (editAchId === id) resetAchForm();
   }
 
-  async function handleAddExtra(e: FormEvent) {
+  function resetEksForm() {
+    setEditEksId(null);
+    setEksName("");
+    setEksSchedule("");
+    setEksCoach("");
+    setEksDesc("");
+  }
+
+  function startEditEks(e: Extracurricular) {
+    setEditEksId(e.id);
+    setEksName(e.name);
+    setEksSchedule(e.schedule);
+    setEksCoach(e.coach);
+    setEksDesc(e.desc);
+  }
+
+  async function handleExtraSubmit(e: FormEvent) {
     e.preventDefault();
     if (!db) return;
     setSaving(true);
     try {
-      await addDoc(collection(db, "extracurriculars"), {
+      const payload = {
         name: eksName,
         schedule: eksSchedule,
         coach: eksCoach,
         desc: eksDesc,
-      });
-      setEksName("");
-      setEksSchedule("");
-      setEksCoach("");
-      setEksDesc("");
+      };
+      if (editEksId) {
+        await updateDoc(doc(db, "extracurriculars", editEksId), payload);
+      } else {
+        await addDoc(collection(db, "extracurriculars"), payload);
+      }
+      resetEksForm();
       await loadData();
     } finally {
       setSaving(false);
@@ -119,6 +170,7 @@ export default function AdminAkademikPage() {
     if (!db) return;
     await deleteDoc(doc(db, "extracurriculars", id));
     setExtras((prev) => prev.filter((item) => item.id !== id));
+    if (editEksId === id) resetEksForm();
   }
 
   async function seedAchievements() {
@@ -166,23 +218,35 @@ export default function AdminAkademikPage() {
             <div className="flex items-center gap-2.5">
               <Trophy className="w-5 h-5 text-amber-600" />
               <h1 className="text-xl font-extrabold text-[#13315C]">
-                Kelola Prestasi Siswa
+                {editAchId ? "Edit Prestasi Siswa" : "Kelola Prestasi Siswa"}
               </h1>
             </div>
-            {achievements.length === 0 && !loading && (
-              <button
-                type="button"
-                onClick={seedAchievements}
-                disabled={saving}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Isi Data Contoh</span>
-              </button>
-            )}
+            <div className="flex items-center gap-2">
+              {editAchId && (
+                <button
+                  type="button"
+                  onClick={resetAchForm}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-800"
+                >
+                  <X className="w-4 h-4" />
+                  <span>Batal Edit</span>
+                </button>
+              )}
+              {achievements.length === 0 && !loading && (
+                <button
+                  type="button"
+                  onClick={seedAchievements}
+                  disabled={saving}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Isi Data Contoh</span>
+                </button>
+              )}
+            </div>
           </div>
 
-          <form onSubmit={handleAddAchievement} className="space-y-3">
+          <form onSubmit={handleAchievementSubmit} className="space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
               <input
                 type="text"
@@ -224,7 +288,9 @@ export default function AdminAkademikPage() {
                 className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#1B6B50] text-white font-bold text-sm hover:bg-[#14533e] disabled:opacity-60"
               >
                 <Plus className="w-4 h-4" />
-                <span>Tambah Prestasi</span>
+                <span>
+                  {editAchId ? "Simpan Perubahan" : "Tambah Prestasi"}
+                </span>
               </button>
             </div>
           </form>
@@ -249,13 +315,24 @@ export default function AdminAkademikPage() {
                       {a.category} • Tingkat {a.level}
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteAchievement(a.id)}
-                    className="p-2 rounded-lg text-red-600 hover:bg-red-50"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => startEditAch(a)}
+                      className="p-2 rounded-lg text-[#13315C] hover:bg-slate-100"
+                      title="Edit Prestasi"
+                    >
+                      <Edit3 className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteAchievement(a.id)}
+                      className="p-2 rounded-lg text-red-600 hover:bg-red-50"
+                      title="Hapus Prestasi"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -268,23 +345,35 @@ export default function AdminAkademikPage() {
             <div className="flex items-center gap-2.5">
               <Compass className="w-5 h-5 text-[#1B6B50]" />
               <h2 className="text-xl font-extrabold text-[#13315C]">
-                Kelola Ekstrakurikuler
+                {editEksId ? "Edit Ekstrakurikuler" : "Kelola Ekstrakurikuler"}
               </h2>
             </div>
-            {extras.length === 0 && !loading && (
-              <button
-                type="button"
-                onClick={seedExtras}
-                disabled={saving}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Isi Data Contoh</span>
-              </button>
-            )}
+            <div className="flex items-center gap-2">
+              {editEksId && (
+                <button
+                  type="button"
+                  onClick={resetEksForm}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-800"
+                >
+                  <X className="w-4 h-4" />
+                  <span>Batal Edit</span>
+                </button>
+              )}
+              {extras.length === 0 && !loading && (
+                <button
+                  type="button"
+                  onClick={seedExtras}
+                  disabled={saving}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Isi Data Contoh</span>
+                </button>
+              )}
+            </div>
           </div>
 
-          <form onSubmit={handleAddExtra} className="space-y-3">
+          <form onSubmit={handleExtraSubmit} className="space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <input
                 type="text"
@@ -326,7 +415,7 @@ export default function AdminAkademikPage() {
                 className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#13315C] text-white font-bold text-sm hover:bg-[#0F2444] disabled:opacity-60"
               >
                 <Plus className="w-4 h-4" />
-                <span>Tambah Ekskul</span>
+                <span>{editEksId ? "Simpan Perubahan" : "Tambah Ekskul"}</span>
               </button>
             </div>
           </form>
@@ -343,13 +432,24 @@ export default function AdminAkademikPage() {
                     {e.schedule} • Pembina: {e.coach}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => handleDeleteExtra(e.id)}
-                  className="p-2 rounded-lg text-red-600 hover:bg-red-50"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => startEditEks(e)}
+                    className="p-2 rounded-lg text-[#13315C] hover:bg-slate-100"
+                    title="Edit Ekskul"
+                  >
+                    <Edit3 className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteExtra(e.id)}
+                    className="p-2 rounded-lg text-red-600 hover:bg-red-50"
+                    title="Hapus Ekskul"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
             ))}
           </div>

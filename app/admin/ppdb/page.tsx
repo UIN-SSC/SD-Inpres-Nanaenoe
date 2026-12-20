@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import {
   collection,
+  deleteDoc,
   doc,
   getDocs,
   orderBy,
@@ -12,7 +13,7 @@ import {
 import { db } from "@/lib/firebase";
 import AdminAuthGuard from "@/components/AdminAuthGuard";
 import type { ContactMessage, PpdbRegistration, PpdbStatus } from "@/lib/types";
-import { Loader2, MailOpen } from "lucide-react";
+import { Loader2, MailOpen, Trash2 } from "lucide-react";
 
 export default function AdminPpdbPage() {
   const [registrations, setRegistrations] = useState<PpdbRegistration[]>([]);
@@ -96,6 +97,18 @@ export default function AdminPpdbPage() {
     );
   }
 
+  async function deletePpdb(id: string) {
+    if (!db) return;
+    await deleteDoc(doc(db, "ppdb_registrations", id));
+    setRegistrations((prev) => prev.filter((item) => item.id !== id));
+  }
+
+  async function deleteMessage(id: string) {
+    if (!db) return;
+    await deleteDoc(doc(db, "messages", id));
+    setMessages((prev) => prev.filter((m) => m.id !== id));
+  }
+
   return (
     <AdminAuthGuard>
       <div className="space-y-8">
@@ -123,6 +136,7 @@ export default function AdminPpdbPage() {
                     <th className="py-3 pr-4">NIK</th>
                     <th className="py-3 pr-4">Orang Tua / WA</th>
                     <th className="py-3 pr-4">Status</th>
+                    <th className="py-3 text-right">Aksi</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -158,6 +172,16 @@ export default function AdminPpdbPage() {
                           <option value="verified">Terverifikasi</option>
                           <option value="accepted">Diterima</option>
                         </select>
+                      </td>
+                      <td className="py-3 text-right">
+                        <button
+                          type="button"
+                          onClick={() => deletePpdb(reg.id)}
+                          className="p-2 rounded-lg text-red-600 hover:bg-red-50"
+                          title="Hapus Pendaftar"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
                       </td>
                     </tr>
                   ))}
@@ -197,16 +221,26 @@ export default function AdminPpdbPage() {
                         Dari: {msg.senderName} ({msg.contact}) • {msg.createdAt}
                       </p>
                     </div>
-                    {!msg.isRead && (
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {!msg.isRead && (
+                        <button
+                          type="button"
+                          onClick={() => markMessageRead(msg.id)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#13315C] text-white text-xs font-semibold"
+                        >
+                          <MailOpen className="w-3.5 h-3.5" />
+                          <span>Tandai Dibaca</span>
+                        </button>
+                      )}
                       <button
                         type="button"
-                        onClick={() => markMessageRead(msg.id)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#13315C] text-white text-xs font-semibold"
+                        onClick={() => deleteMessage(msg.id)}
+                        className="p-1.5 rounded-lg text-red-600 hover:bg-red-50"
+                        title="Hapus Pesan"
                       >
-                        <MailOpen className="w-3.5 h-3.5" />
-                        <span>Tandai Dibaca</span>
+                        <Trash2 className="w-4 h-4" />
                       </button>
-                    )}
+                    </div>
                   </div>
                   <p className="text-sm text-slate-700 mt-2">{msg.body}</p>
                 </div>

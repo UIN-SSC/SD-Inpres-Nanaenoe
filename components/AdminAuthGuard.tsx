@@ -20,6 +20,7 @@ import {
   UserCheck,
   FileText,
   Trophy,
+  Network,
   ExternalLink,
   LogOut,
   ShieldCheck,
@@ -33,6 +34,7 @@ interface AdminAuthGuardProps {
 
 const ADMIN_NAV = [
   { href: "/admin", label: "Ringkasan & Profil", icon: LayoutDashboard },
+  { href: "/admin/profil-submenu", label: "Struktur, Sarana & Kalender", icon: Network },
   { href: "/admin/berita", label: "Berita & Agenda", icon: Newspaper },
   { href: "/admin/guru", label: "Data Guru & Staf", icon: UserCheck },
   { href: "/admin/akademik", label: "Prestasi & Ekskul", icon: Trophy },

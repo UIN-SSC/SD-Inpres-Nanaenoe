@@ -5,6 +5,25 @@ export interface SchoolStats {
   accreditation: string;
 }
 
+export interface OrgUnit {
+  id: string;
+  title: string;
+  desc: string;
+}
+
+export interface FacilityItem {
+  id: string;
+  name: string;
+  desc: string;
+}
+
+export interface AgendaItem {
+  id: string;
+  period: string;
+  event: string;
+  note: string;
+}
+
 export interface SchoolProfile {
   schoolName: string;
   npsn?: string;
@@ -19,6 +38,12 @@ export interface SchoolProfile {
   vision: string;
   mission: string[];
   history?: string[];
+  committeeLabel?: string;
+  orgUnits?: OrgUnit[];
+  orgFooterTitle?: string;
+  orgFooterDesc?: string;
+  facilities?: FacilityItem[];
+  academicAgenda?: AgendaItem[];
   backupDriveFolderId?: string;
   backupAppsScriptUrl?: string;
   facebookUrl?: string;

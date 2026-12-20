@@ -7,6 +7,9 @@ import type {
   DriveFileItem,
   Achievement,
   Extracurricular,
+  OrgUnit,
+  FacilityItem,
+  AgendaItem,
 } from "./types";
 
 export const DEFAULT_SCHOOL_PROFILE: SchoolProfile = {
@@ -307,5 +310,95 @@ export const DEFAULT_EXTRACURRICULARS: Extracurricular[] = [
     schedule: "Setiap Selasa, 13.30 – 14.30 WITA",
     coach: "Yohanes Baptista Kehi, S.Pd.",
     desc: "Mengasah kemampuan membaca pemahaman, menulis cerita pendek, membaca puisi, dan keberanian berbicara di depan umum.",
+  },
+];
+
+export const DEFAULT_ORG_UNITS: OrgUnit[] = [
+  {
+    id: "org-1",
+    title: "Urusan Kurikulum & Pembelajaran",
+    desc: "Mengelola jadwal pelajaran, implementasi Kurikulum Merdeka, asesmen pembelajaran, dan program literasi.",
+  },
+  {
+    id: "org-2",
+    title: "Urusan Kesiswaan & Ekstrakurikuler",
+    desc: "Membina kedisiplinan, PPDB, kegiatan Pramuka, olahraga, kesenian daerah, serta prestasi peserta didik.",
+  },
+  {
+    id: "org-3",
+    title: "Tata Usaha & Operator Dapodik",
+    desc: "Mengelola administrasi persuratan, pendataan Dapodik, sarana prasarana, serta layanan informasi orang tua.",
+  },
+];
+
+export const DEFAULT_FACILITIES: FacilityItem[] = [
+  {
+    id: "fac-1",
+    name: "Ruang Kelas Nyaman (6 Rombel)",
+    desc: "Ruang belajar yang terang, berventilasi baik, dilengkapi papan tulis, meja-kursi ergonomis, serta pojok baca kelas.",
+  },
+  {
+    id: "fac-2",
+    name: "Perpustakaan Sekolah",
+    desc: "Menyediakan koleksi buku pelajaran, buku cerita bergambar, ensiklopedia anak, dan bahan bacaan literasi.",
+  },
+  {
+    id: "fac-3",
+    name: "Perangkat Pembelajaran Digital",
+    desc: "Proyektor, laptop pembelajaran, dan akses internet untuk mendukung asesmen berbasis komputer serta administrasi sekolah.",
+  },
+  {
+    id: "fac-4",
+    name: "Unit Kesehatan Sekolah (UKS)",
+    desc: "Ruang pertolongan pertama dilengkapi kotak P3K, tempat tidur periksa, dan pemantauan kesehatan berkala siswa.",
+  },
+  {
+    id: "fac-5",
+    name: "Lapangan Upacara & Olahraga",
+    desc: "Area terbuka untuk upacara bendera, latihan Pramuka, senam pagi, dan kegiatan olahraga siswa.",
+  },
+  {
+    id: "fac-6",
+    name: "Taman Sekolah & Sanitasi Bersih",
+    desc: "Lingkungan hijau yang asri serta fasilitas sanitasi dan tempat cuci tangan pakai sabun di setiap area.",
+  },
+];
+
+export const DEFAULT_ACADEMIC_AGENDA: AgendaItem[] = [
+  {
+    id: "ag-1",
+    period: "Juli 2026",
+    event: "Masa Pengenalan Lingkungan Sekolah (MPLS) & Awal Tahun Ajaran",
+    note: "Minggu ke-2 Juli 2026",
+  },
+  {
+    id: "ag-2",
+    period: "Agustus 2026",
+    event: "Peringatan HUT Kemerdekaan RI & Lomba Antar Kelas",
+    note: "17 Agustus 2026",
+  },
+  {
+    id: "ag-3",
+    period: "September 2026",
+    event: "Asesmen Tengah Semester (ATS) Ganjil",
+    note: "Minggu ke-3 September 2026",
+  },
+  {
+    id: "ag-4",
+    period: "November 2026",
+    event: "Peringatan Hari Guru Nasional & Pentas Seni Budaya",
+    note: "25 November 2026",
+  },
+  {
+    id: "ag-5",
+    period: "Desember 2026",
+    event: "Penilaian Akhir Semester (PAS) Ganjil & Pembagian Rapor",
+    note: "Minggu ke-1 – ke-3 Desember 2026",
+  },
+  {
+    id: "ag-6",
+    period: "Januari 2027",
+    event: "Awal Masuk Semester Genap TA 2026/2027",
+    note: "Minggu ke-1 Januari 2027",
   },
 ];

@@ -10,17 +10,19 @@ import {
   orderBy,
   query,
   serverTimestamp,
+  updateDoc,
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import AdminAuthGuard from "@/components/AdminAuthGuard";
 import type { SchoolDocument } from "@/lib/types";
-import { Plus, Trash2, Loader2, FileText } from "lucide-react";
+import { Edit3, FileText, Loader2, Plus, Trash2, X } from "lucide-react";
 
 export default function AdminDokumenPage() {
   const [docsList, setDocsList] = useState<SchoolDocument[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [category, setCategory] =
     useState<SchoolDocument["category"]>("kalender");
@@ -40,7 +42,8 @@ export default function AdminDokumenPage() {
           return {
             id: d.id,
             title: String(data.title ?? ""),
-            category: (data.category as SchoolDocument["category"]) ?? "kurikulum",
+            category:
+              (data.category as SchoolDocument["category"]) ?? "kurikulum",
             driveFileId: String(data.driveFileId ?? ""),
             updatedAt: data.updatedAt?.toDate
               ? data.updatedAt.toDate().toLocaleDateString("id-ID")
@@ -57,19 +60,41 @@ export default function AdminDokumenPage() {
     loadDocuments();
   }, []);
 
-  async function handleCreate(e: FormEvent) {
+  function resetForm() {
+    setEditingId(null);
+    setTitle("");
+    setCategory("kalender");
+    setDriveFileId("");
+  }
+
+  function startEdit(d: SchoolDocument) {
+    setEditingId(d.id);
+    setTitle(d.title);
+    setCategory(d.category);
+    setDriveFileId(d.driveFileId);
+  }
+
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (!db) return;
     setSaving(true);
     try {
-      await addDoc(collection(db, "documents"), {
-        title,
-        category,
-        driveFileId,
-        updatedAt: serverTimestamp(),
-      });
-      setTitle("");
-      setDriveFileId("");
+      if (editingId) {
+        await updateDoc(doc(db, "documents", editingId), {
+          title,
+          category,
+          driveFileId,
+          updatedAt: serverTimestamp(),
+        });
+      } else {
+        await addDoc(collection(db, "documents"), {
+          title,
+          category,
+          driveFileId,
+          updatedAt: serverTimestamp(),
+        });
+      }
+      resetForm();
       await loadDocuments();
     } finally {
       setSaving(false);
@@ -80,21 +105,36 @@ export default function AdminDokumenPage() {
     if (!db) return;
     await deleteDoc(doc(db, "documents", id));
     setDocsList((prev) => prev.filter((item) => item.id !== id));
+    if (editingId === id) resetForm();
   }
 
   return (
     <AdminAuthGuard>
       <div className="space-y-8">
         <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs">
-          <h1 className="text-xl font-extrabold text-[#13315C] mb-1">
-            Tambah Dokumen &amp; PDF Sekolah
-          </h1>
+          <div className="flex items-center justify-between gap-4 mb-1">
+            <h1 className="text-xl font-extrabold text-[#13315C]">
+              {editingId
+                ? "Edit Dokumen & PDF Sekolah"
+                : "Tambah Dokumen & PDF Sekolah"}
+            </h1>
+            {editingId && (
+              <button
+                type="button"
+                onClick={resetForm}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-800"
+              >
+                <X className="w-4 h-4" />
+                <span>Batal Edit</span>
+              </button>
+            )}
+          </div>
           <p className="text-xs text-slate-500 mb-4">
             Dokumen akan tampil otomatis pada halaman Kurikulum, Kalender
             Akademik, atau PPDB.
           </p>
 
-          <form onSubmit={handleCreate} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="sm:col-span-2">
                 <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
@@ -147,7 +187,13 @@ export default function AdminDokumenPage() {
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1B6B50] text-white font-bold text-sm hover:bg-[#14533e] disabled:opacity-60"
             >
               <Plus className="w-4 h-4" />
-              <span>{saving ? "Menyimpan..." : "Simpan Dokumen"}</span>
+              <span>
+                {saving
+                  ? "Menyimpan..."
+                  : editingId
+                  ? "Simpan Perubahan"
+                  : "Simpan Dokumen"}
+              </span>
             </button>
           </form>
         </div>
@@ -183,14 +229,24 @@ export default function AdminDokumenPage() {
                       </p>
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(d.id)}
-                    className="p-2 rounded-lg text-red-600 hover:bg-red-50 shrink-0"
-                    title="Hapus"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => startEdit(d)}
+                      className="p-2 rounded-lg text-[#13315C] hover:bg-slate-100"
+                      title="Edit Dokumen"
+                    >
+                      <Edit3 className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(d.id)}
+                      className="p-2 rounded-lg text-red-600 hover:bg-red-50"
+                      title="Hapus Dokumen"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>

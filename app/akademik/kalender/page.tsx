@@ -1,45 +1,19 @@
 import PageHeader from "@/components/PageHeader";
-import { getDocuments } from "@/lib/firestore-data";
+import { getDocuments, getSchoolProfile } from "@/lib/firestore-data";
+import { DEFAULT_ACADEMIC_AGENDA } from "@/lib/default-data";
 import { getDriveDownloadUrl } from "@/lib/gdrive-urls";
 import { Calendar, Download, FileText } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
-const AGENDA_ITEMS = [
-  {
-    period: "Juli 2026",
-    event: "Masa Pengenalan Lingkungan Sekolah (MPLS) & Awal Tahun Ajaran",
-    note: "Minggu ke-2 Juli 2026",
-  },
-  {
-    period: "Agustus 2026",
-    event: "Peringatan HUT Kemerdekaan RI & Lomba Antar Kelas",
-    note: "17 Agustus 2026",
-  },
-  {
-    period: "September 2026",
-    event: "Asesmen Tengah Semester (ATS) Ganjil",
-    note: "Minggu ke-3 September 2026",
-  },
-  {
-    period: "November 2026",
-    event: "Peringatan Hari Guru Nasional & Pentas Seni Budaya",
-    note: "25 November 2026",
-  },
-  {
-    period: "Desember 2026",
-    event: "Penilaian Akhir Semester (PAS) Ganjil & Pembagian Rapor",
-    note: "Minggu ke-1 – ke-3 Desember 2026",
-  },
-  {
-    period: "Januari 2027",
-    event: "Awal Masuk Semester Genap TA 2026/2027",
-    note: "Minggu ke-1 Januari 2027",
-  },
-];
-
 export default async function KalenderPage() {
-  const docs = await getDocuments("kalender");
+  const [docs, profile] = await Promise.all([
+    getDocuments("kalender"),
+    getSchoolProfile(),
+  ]);
+  const agendaItems = profile.academicAgenda?.length
+    ? profile.academicAgenda
+    : DEFAULT_ACADEMIC_AGENDA;
 
   return (
     <div>
@@ -69,9 +43,9 @@ export default async function KalenderPage() {
           </div>
 
           <div className="divide-y divide-slate-100">
-            {AGENDA_ITEMS.map((item) => (
+            {agendaItems.map((item) => (
               <div
-                key={item.event}
+                key={item.id}
                 className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
               >
                 <div>
