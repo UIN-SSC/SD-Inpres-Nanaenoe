@@ -212,7 +212,7 @@ export default function AdminAuthGuard({ children }: AdminAuthGuardProps) {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="w-full px-4 sm:px-6 lg:px-10 py-8">
       <div className="flex flex-col lg:flex-row gap-8">
         {/* Sidebar Admin */}
         <aside className="lg:w-64 shrink-0 space-y-4 lg:sticky lg:top-28 lg:self-start">

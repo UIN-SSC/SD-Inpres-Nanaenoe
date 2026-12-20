@@ -75,7 +75,7 @@ export default async function HomePage() {
           className="absolute inset-0 w-full h-full object-cover object-center"
         />
         <div className="absolute inset-0 bg-[#0F2444]/50" />
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 lg:py-28">
+        <div className="relative z-10 w-full px-4 sm:px-6 lg:px-10 py-16 sm:py-24 lg:py-28">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-7 space-y-6">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-amber-300 text-xs font-semibold">
@@ -168,7 +168,7 @@ export default async function HomePage() {
       <AnnouncementTicker announcements={announcements} />
 
       {/* 4. Statistik Singkat */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-2 pt-10">
+      <section className="w-full px-4 sm:px-6 lg:px-10 -mt-2 pt-10">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
           <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs flex items-center gap-4">
             <div className="w-12 h-12 rounded-xl bg-blue-50 text-[#13315C] flex items-center justify-center shrink-0">
@@ -229,7 +229,7 @@ export default async function HomePage() {
       </section>
 
       {/* 2. Sambutan Kepala Sekolah & Tautan Eksternal Kemendikdasmen */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+      <section className="w-full px-4 sm:px-6 lg:px-10 py-14">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           <div className="lg:col-span-9 bg-white rounded-3xl border border-slate-200 p-6 sm:p-10 shadow-xs flex items-center">
             <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center w-full">
@@ -386,7 +386,7 @@ export default async function HomePage() {
       </section>
 
       {/* 5. Berita & Kegiatan Terbaru */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <section className="w-full px-4 sm:px-6 lg:px-10 py-8">
         <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
           <div>
             <span className="text-xs font-bold uppercase tracking-wider text-[#1B6B50]">
@@ -476,7 +476,7 @@ export default async function HomePage() {
       </section>
 
       {/* 6. Program Unggulan / Ekstrakurikuler */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+      <section className="w-full px-4 sm:px-6 lg:px-10 py-14">
         <div className="text-center max-w-2xl mx-auto mb-10">
           <span className="text-xs font-bold uppercase tracking-wider text-[#1B6B50]">
             Pengembangan Bakat &amp; Karakter

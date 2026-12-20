@@ -13,7 +13,7 @@ export default function AnnouncementTicker({
 
   return (
     <div className="bg-amber-50 border-y border-amber-200 overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center h-11">
+      <div className="w-full px-4 sm:px-6 lg:px-10 flex items-center h-11">
         <div className="shrink-0 flex items-center gap-2 bg-amber-500 text-slate-950 font-bold text-xs uppercase tracking-wider px-3 py-1.5 rounded-md mr-4 shadow-xs">
           <Megaphone className="w-3.5 h-3.5" />
           <span>Pengumuman</span>

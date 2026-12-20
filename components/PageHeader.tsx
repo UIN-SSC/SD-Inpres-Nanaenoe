@@ -14,7 +14,7 @@ export default function PageHeader({
 }: PageHeaderProps) {
   return (
     <section className="bg-gradient-to-r from-[#13315C] via-[#173d70] to-[#1B6B50] text-white py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto">
+      <div className="w-full px-2 sm:px-4 lg:px-6">
         <nav className="flex items-center flex-wrap gap-1.5 text-xs text-slate-200 mb-3">
           <Link href="/" className="hover:text-amber-300 transition-colors">
             Beranda

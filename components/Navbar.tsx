@@ -53,7 +53,7 @@ export default function Navbar({
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs">
       {/* Top Info Bar */}
       <div className="bg-[#13315C] text-white text-xs py-1.5 px-4">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <div className="w-full px-2 sm:px-4 lg:px-6 flex flex-wrap items-center justify-between gap-2">
           <p className="font-medium tracking-wide">
             Portal Informasi Resmi &amp; PPDB Online {schoolName}
           </p>
@@ -79,7 +79,7 @@ export default function Navbar({
       </div>
 
       {/* Main Navigation */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="w-full px-4 sm:px-6 lg:px-10">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-3 group">
