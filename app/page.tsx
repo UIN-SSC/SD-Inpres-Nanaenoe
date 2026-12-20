@@ -57,7 +57,6 @@ export default async function HomePage() {
     getTeachers(),
   ]);
 
-  const announcements = posts.filter((p) => p.category === "pengumuman");
   const latestPosts = posts.slice(0, 4);
   const principalImg = profile.principalPhotoDriveId
     ? getDriveImageUrl(profile.principalPhotoDriveId)
@@ -164,8 +163,12 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 3. Pengumuman Penting (Ticker) */}
-      <AnnouncementTicker announcements={announcements} />
+      {/* 3. Sekilas Info / Pengumuman (Running Text) */}
+      <AnnouncementTicker
+        announcements={posts}
+        manualItems={profile.runningTextItems}
+        mode={profile.runningTextMode}
+      />
 
       {/* 4. Statistik Singkat */}
       <section className="w-full px-4 sm:px-6 lg:px-10 -mt-2 pt-10">

@@ -582,6 +582,65 @@ export default function AdminDashboardPage() {
                 />
               </div>
 
+              {/* Pengaturan Running Text (Sekilas Info) */}
+              <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 space-y-4">
+                <div>
+                  <h2 className="text-base font-extrabold text-[#13315C]">
+                    Running Text (Sekilas Info)
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Pilih sumber teks berjalan di bawah banner utama: otomatis
+                    dari Berita &amp; Pengumuman, input manual, atau gabungan
+                    keduanya.
+                  </p>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
+                    Mode Sekilas Info
+                  </label>
+                  <select
+                    value={profile.runningTextMode ?? "both"}
+                    onChange={(e) =>
+                      setProfile({
+                        ...profile,
+                        runningTextMode: e.target.value as
+                          | "auto"
+                          | "manual"
+                          | "both",
+                      })
+                    }
+                    className="w-full sm:w-80 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm"
+                  >
+                    <option value="both">
+                      Gabungan (Input Manual + Otomatis Berita/Pengumuman)
+                    </option>
+                    <option value="auto">
+                      Otomatis dari Berita &amp; Pengumuman Saja
+                    </option>
+                    <option value="manual">Input Manual Saja</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
+                    Teks Sekilas Info Manual (1 baris = 1 pengumuman berjalan)
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={(profile.runningTextItems ?? []).join("\n")}
+                    onChange={(e) =>
+                      setProfile({
+                        ...profile,
+                        runningTextItems: e.target.value.split("\n"),
+                      })
+                    }
+                    placeholder="Contoh: Pelaksanaan Ujian Sekolah dilaksanakan tanggal 25/2026 di Sekolah..."
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm"
+                  />
+                </div>
+              </div>
+
               {/* Pengaturan Media Sosial (Facebook & Instagram) */}
               <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 space-y-4">
                 <div>

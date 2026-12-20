@@ -4,33 +4,77 @@ import type { Post } from "@/lib/types";
 
 interface AnnouncementTickerProps {
   announcements: Post[];
+  manualItems?: string[];
+  mode?: "auto" | "manual" | "both";
+}
+
+interface TickerEntry {
+  key: string;
+  text: string;
+  href?: string;
 }
 
 export default function AnnouncementTicker({
   announcements,
+  manualItems = [],
+  mode = "both",
 }: AnnouncementTickerProps) {
-  if (!announcements.length) return null;
+  const cleanManual = manualItems
+    .map((item) => item.trim())
+    .filter((item) => item.length > 0);
+
+  const autoEntries: TickerEntry[] = announcements.map((post) => ({
+    key: `post-${post.id}`,
+    text: post.title,
+    href: `/berita/${post.slug}`,
+  }));
+
+  const manualEntries: TickerEntry[] = cleanManual.map((text, idx) => ({
+    key: `manual-${idx}`,
+    text,
+  }));
+
+  let entries: TickerEntry[] = [];
+  if (mode === "manual") {
+    entries = manualEntries;
+  } else if (mode === "auto") {
+    entries = autoEntries;
+  } else {
+    entries = [...manualEntries, ...autoEntries];
+  }
+
+  if (!entries.length) return null;
 
   return (
-    <div className="bg-amber-50 border-y border-amber-200 overflow-hidden">
-      <div className="w-full px-4 sm:px-6 lg:px-10 flex items-center h-11">
-        <div className="shrink-0 flex items-center gap-2 bg-amber-500 text-slate-950 font-bold text-xs uppercase tracking-wider px-3 py-1.5 rounded-md mr-4 shadow-xs">
-          <Megaphone className="w-3.5 h-3.5" />
-          <span>Pengumuman</span>
+    <div className="bg-[#1B365D] text-white border-y border-[#0F2444] overflow-hidden">
+      <div className="w-full flex items-center h-11">
+        <div className="shrink-0 h-full flex items-center gap-2 bg-[#4A89DC] text-white font-bold text-xs sm:text-sm px-4 sm:px-6 shadow-xs z-10">
+          <span>Sekilas Info</span>
+          <Megaphone className="w-4 h-4 text-rose-200" />
         </div>
 
-        <div className="flex-1 overflow-hidden relative">
-          <div className="animate-marquee flex items-center gap-10 whitespace-nowrap">
-            {[...announcements, ...announcements].map((item, idx) => (
-              <Link
-                key={`${item.id}-${idx}`}
-                href={`/berita/${item.slug}`}
-                className="text-sm font-medium text-slate-800 hover:text-[#13315C] hover:underline inline-flex items-center gap-2"
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-500 inline-block" />
-                <span>{item.title}</span>
-              </Link>
-            ))}
+        <div className="flex-1 overflow-hidden relative px-4">
+          <div className="animate-marquee flex items-center gap-12 whitespace-nowrap">
+            {[...entries, ...entries].map((item, idx) =>
+              item.href ? (
+                <Link
+                  key={`${item.key}-${idx}`}
+                  href={item.href}
+                  className="text-xs sm:text-sm font-medium text-slate-100 hover:text-amber-300 hover:underline inline-flex items-center gap-2.5"
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400 inline-block" />
+                  <span>{item.text}</span>
+                </Link>
+              ) : (
+                <span
+                  key={`${item.key}-${idx}`}
+                  className="text-xs sm:text-sm font-medium text-slate-100 inline-flex items-center gap-2.5"
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400 inline-block" />
+                  <span>{item.text}</span>
+                </span>
+              )
+            )}
           </div>
         </div>
       </div>

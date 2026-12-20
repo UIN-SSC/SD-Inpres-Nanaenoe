@@ -52,6 +52,8 @@ export interface SchoolProfile {
   instagramUrl?: string;
   fbPageId?: string;
   fbPageAccessToken?: string;
+  runningTextMode?: "auto" | "manual" | "both";
+  runningTextItems?: string[];
   stats: SchoolStats;
 }
 
