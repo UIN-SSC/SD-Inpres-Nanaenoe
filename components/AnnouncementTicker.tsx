@@ -45,6 +45,8 @@ export default function AnnouncementTicker({
 
   if (!entries.length) return null;
 
+  const durationSeconds = Math.max(16, entries.length * 6);
+
   return (
     <div className="bg-[#1B365D] text-white border-y border-[#0F2444] overflow-hidden">
       <div className="w-full flex items-center h-11">
@@ -53,12 +55,15 @@ export default function AnnouncementTicker({
           <Megaphone className="w-4 h-4 text-rose-200" />
         </div>
 
-        <div className="flex-1 overflow-hidden relative px-4">
-          <div className="animate-marquee flex items-center gap-12 whitespace-nowrap">
-            {[...entries, ...entries].map((item, idx) =>
+        <div className="flex-1 overflow-hidden relative">
+          <div
+            className="animate-marquee flex items-center gap-12 whitespace-nowrap"
+            style={{ animationDuration: `${durationSeconds}s` }}
+          >
+            {entries.map((item) =>
               item.href ? (
                 <Link
-                  key={`${item.key}-${idx}`}
+                  key={item.key}
                   href={item.href}
                   className="text-xs sm:text-sm font-medium text-slate-100 hover:text-amber-300 hover:underline inline-flex items-center gap-2.5"
                 >
@@ -67,7 +72,7 @@ export default function AnnouncementTicker({
                 </Link>
               ) : (
                 <span
-                  key={`${item.key}-${idx}`}
+                  key={item.key}
                   className="text-xs sm:text-sm font-medium text-slate-100 inline-flex items-center gap-2.5"
                 >
                   <span className="w-1.5 h-1.5 rounded-full bg-amber-400 inline-block" />
