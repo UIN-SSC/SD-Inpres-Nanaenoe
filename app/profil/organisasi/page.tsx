@@ -24,7 +24,7 @@ function OrgCard({
       className={`rounded-2xl border p-3.5 sm:p-4 shadow-xs flex flex-col items-center text-center gap-2 ${bg}`}
     >
       {unit.photoDataUrl ? (
-        <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-white shadow-sm shrink-0">
+        <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-white shadow-sm shrink-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={unit.photoDataUrl}
@@ -33,11 +33,11 @@ function OrgCard({
           />
         </div>
       ) : (
-        <div className="w-10 h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center text-[#13315C] shrink-0">
+        <div className="w-12 h-12 rounded-full bg-white border border-slate-200 flex items-center justify-center text-[#13315C] shrink-0">
           {unit.level === "bawah" ? (
-            <Users className="w-5 h-5" />
+            <Users className="w-6 h-6" />
           ) : (
-            <UserCheck className="w-5 h-5" />
+            <UserCheck className="w-6 h-6" />
           )}
         </div>
       )}
@@ -47,17 +47,11 @@ function OrgCard({
           {unit.title}
         </h3>
         {unit.personName && (
-          <p className="text-[11px] font-bold text-[#1B6B50] mt-0.5">
+          <p className="text-xs font-bold text-[#1B6B50] mt-0.5">
             {unit.personName}
           </p>
         )}
       </div>
-
-      {variant !== "compact" && unit.desc && (
-        <p className="text-[11px] text-slate-500 leading-relaxed line-clamp-2">
-          {unit.desc}
-        </p>
-      )}
     </div>
   );
 }
@@ -163,7 +157,7 @@ export default async function OrganisasiPage() {
           <div className="max-w-6xl mx-auto flex flex-col items-center">
             {/* 1. Kepala Sekolah (Puncak Tengah) */}
             <div className="px-6 py-5 rounded-2xl bg-[#13315C] text-white shadow-md w-full max-w-xs flex flex-col items-center text-center gap-3">
-              <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-amber-300 bg-white/10 flex items-center justify-center">
+              <div className="w-24 h-24 rounded-full overflow-hidden border-2 border-amber-300 bg-white/10 flex items-center justify-center">
                 {principalImg ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
