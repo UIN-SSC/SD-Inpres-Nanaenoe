@@ -127,39 +127,54 @@ export default function AdminDashboardPage() {
 
   async function collectAllBackupData() {
     if (!db) return null;
+    const safeGetDocs = async (colName: string) => {
+      try {
+        const snap = await getDocs(collection(db!, colName));
+        return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      } catch {
+        return [];
+      }
+    };
+
+    let schoolProfileData = null;
+    try {
+      const profileSnap = await getDoc(doc(db, "settings", "school_profile"));
+      schoolProfileData = profileSnap.exists() ? profileSnap.data() : null;
+    } catch {
+      schoolProfileData = profile;
+    }
+
     const [
-      profileSnap,
-      teachersSnap,
-      postsSnap,
-      galleriesSnap,
-      docsSnap,
-      achSnap,
-      eksSnap,
-      ppdbSnap,
-      msgSnap,
+      teachers,
+      posts,
+      galleries,
+      documents,
+      achievements,
+      extracurriculars,
+      ppdb_registrations,
+      messages,
     ] = await Promise.all([
-      getDoc(doc(db, "settings", "school_profile")),
-      getDocs(collection(db, "teachers")),
-      getDocs(collection(db, "posts")),
-      getDocs(collection(db, "galleries")),
-      getDocs(collection(db, "documents")),
-      getDocs(collection(db, "achievements")),
-      getDocs(collection(db, "extracurriculars")),
-      getDocs(collection(db, "ppdb_registrations")),
-      getDocs(collection(db, "messages")),
+      safeGetDocs("teachers"),
+      safeGetDocs("posts"),
+      safeGetDocs("galleries"),
+      safeGetDocs("documents"),
+      safeGetDocs("achievements"),
+      safeGetDocs("extracurriculars"),
+      safeGetDocs("ppdb_registrations"),
+      safeGetDocs("messages"),
     ]);
 
     return {
       exportedAt: new Date().toISOString(),
-      school_profile: profileSnap.exists() ? profileSnap.data() : null,
-      teachers: teachersSnap.docs.map((d) => ({ id: d.id, ...d.data() })),
-      posts: postsSnap.docs.map((d) => ({ id: d.id, ...d.data() })),
-      galleries: galleriesSnap.docs.map((d) => ({ id: d.id, ...d.data() })),
-      documents: docsSnap.docs.map((d) => ({ id: d.id, ...d.data() })),
-      achievements: achSnap.docs.map((d) => ({ id: d.id, ...d.data() })),
-      extracurriculars: eksSnap.docs.map((d) => ({ id: d.id, ...d.data() })),
-      ppdb_registrations: ppdbSnap.docs.map((d) => ({ id: d.id, ...d.data() })),
-      messages: msgSnap.docs.map((d) => ({ id: d.id, ...d.data() })),
+      school_profile: schoolProfileData,
+      teachers,
+      posts,
+      galleries,
+      documents,
+      achievements,
+      extracurriculars,
+      ppdb_registrations,
+      messages,
     };
   }
 
