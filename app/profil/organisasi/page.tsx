@@ -2,25 +2,80 @@ import PageHeader from "@/components/PageHeader";
 import { getSchoolProfile } from "@/lib/firestore-data";
 import { DEFAULT_ORG_UNITS } from "@/lib/default-data";
 import { getDriveImageUrl } from "@/lib/gdrive-urls";
-import { Users, Shield, BookOpen, Briefcase, UserCheck } from "lucide-react";
+import type { OrgUnit } from "@/lib/types";
+import { UserCheck, Users } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
-const UNIT_STYLES = [
-  { icon: BookOpen, bg: "bg-blue-100 text-[#13315C]" },
-  { icon: Users, bg: "bg-emerald-100 text-[#1B6B50]" },
-  { icon: Briefcase, bg: "bg-amber-100 text-amber-700" },
-];
+function OrgCard({
+  unit,
+  variant = "default",
+}: {
+  unit: OrgUnit;
+  variant?: "default" | "accent" | "compact";
+}) {
+  const bg =
+    variant === "accent"
+      ? "bg-amber-50 border-amber-200"
+      : "bg-slate-50 border-slate-200";
+
+  return (
+    <div
+      className={`rounded-2xl border p-3.5 sm:p-4 shadow-xs flex flex-col items-center text-center gap-2 ${bg}`}
+    >
+      {unit.photoDataUrl ? (
+        <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-white shadow-sm shrink-0">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={unit.photoDataUrl}
+            alt={unit.personName || unit.title}
+            className="w-full h-full object-cover object-top"
+          />
+        </div>
+      ) : (
+        <div className="w-10 h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center text-[#13315C] shrink-0">
+          {unit.level === "bawah" ? (
+            <Users className="w-5 h-5" />
+          ) : (
+            <UserCheck className="w-5 h-5" />
+          )}
+        </div>
+      )}
+
+      <div>
+        <h3 className="font-bold text-slate-900 text-xs sm:text-sm leading-snug">
+          {unit.title}
+        </h3>
+        {unit.personName && (
+          <p className="text-[11px] font-bold text-[#1B6B50] mt-0.5">
+            {unit.personName}
+          </p>
+        )}
+      </div>
+
+      {variant !== "compact" && unit.desc && (
+        <p className="text-[11px] text-slate-500 leading-relaxed line-clamp-2">
+          {unit.desc}
+        </p>
+      )}
+    </div>
+  );
+}
 
 export default async function OrganisasiPage() {
   const profile = await getSchoolProfile();
   const units = profile.orgUnits?.length ? profile.orgUnits : DEFAULT_ORG_UNITS;
-  const committee = profile.committeeLabel || "Komite Sekolah (Mitra Strategis)";
-  const footerTitle =
-    profile.orgFooterTitle || "Wali Kelas I – VI & Guru Mata Pelajaran";
-  const footerDesc =
-    profile.orgFooterDesc ||
-    "Setiap rombongan belajar didampingi oleh wali kelas serta guru Pendidikan Agama dan PJOK yang berkoordinasi langsung dengan orang tua/wali murid.";
+
+  const hasStructuredLevels = units.some((u) => Boolean(u.level));
+  const activeUnits = hasStructuredLevels ? units : DEFAULT_ORG_UNITS;
+
+  const komiteUnits = activeUnits.filter((u) => u.level === "komite");
+  const stafUnits = activeUnits.filter((u) => u.level === "staf");
+  const perpusUnits = activeUnits.filter((u) => u.level === "perpus");
+  const waliUnits = activeUnits.filter((u) => u.level === "wali");
+  const mapelUnits = activeUnits.filter((u) => u.level === "mapel");
+  const bawahUnits = activeUnits.filter((u) => u.level === "bawah");
+
   const principalImg = profile.principalPhotoDriveId
     ? getDriveImageUrl(profile.principalPhotoDriveId)
     : "";
@@ -29,95 +84,129 @@ export default async function OrganisasiPage() {
     <div>
       <PageHeader
         title="Struktur Organisasi"
-        subtitle={`Tata kelola dan pembagian tugas pimpinan serta tenaga kependidikan ${profile.schoolName}.`}
+        subtitle={`Bagan tata kelola dan pembagian tugas pimpinan serta tenaga kependidikan ${profile.schoolName}.`}
         breadcrumbs={[
           { label: "Profil" },
           { label: "Struktur Organisasi" },
         ]}
       />
 
-      <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-10 shadow-xs space-y-8">
-          {/* Pimpinan */}
-          <div className="flex flex-col items-center text-center">
-            <div className="px-6 py-5 rounded-2xl bg-[#13315C] text-white shadow-md max-w-sm w-full flex flex-col items-center gap-3">
-              <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-amber-300 bg-white/10 flex items-center justify-center">
-                {principalImg ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={principalImg}
-                    alt={profile.principalName}
-                    className="w-full h-full object-cover object-top"
-                  />
-                ) : (
-                  <UserCheck className="w-9 h-9 text-amber-300" />
-                )}
-              </div>
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-amber-300">
-                  Kepala Sekolah
-                </p>
-                <p className="font-bold text-lg mt-0.5">
-                  {profile.principalName}
-                </p>
-              </div>
-            </div>
-            <div className="w-0.5 h-8 bg-slate-300" />
-            <div className="px-5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-sm font-semibold">
-              {committee}
-            </div>
-            <div className="w-0.5 h-8 bg-slate-300" />
-          </div>
+      <section className="w-full px-4 sm:px-6 lg:px-10 py-10">
+        <div className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-10 shadow-xs">
+          <div className="max-w-6xl mx-auto flex flex-col items-center">
+            {/* 1. Kepala Sekolah + Ketua Komite (cabang samping) */}
+            <div className="w-full grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+              <div className="hidden md:block" />
 
-          {/* Bidang Utama */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {units.map((unit, idx) => {
-              const style = UNIT_STYLES[idx % UNIT_STYLES.length];
-              const Icon = style.icon;
-              return (
-                <div
-                  key={unit.id}
-                  className="rounded-2xl border border-slate-200 p-6 bg-slate-50 space-y-3 flex flex-col items-center text-center"
-                >
-                  {unit.photoDataUrl ? (
-                    <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-white shadow-sm">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
+              <div className="flex flex-col items-center">
+                <div className="px-6 py-5 rounded-2xl bg-[#13315C] text-white shadow-md w-full max-w-xs flex flex-col items-center text-center gap-3">
+                  <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-amber-300 bg-white/10 flex items-center justify-center">
+                    {principalImg ? (
+                      // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        src={unit.photoDataUrl}
-                        alt={unit.personName || unit.title}
+                        src={principalImg}
+                        alt={profile.principalName}
                         className="w-full h-full object-cover object-top"
                       />
-                    </div>
-                  ) : (
-                    <div
-                      className={`w-12 h-12 rounded-xl flex items-center justify-center ${style.bg}`}
-                    >
-                      <Icon className="w-6 h-6" />
-                    </div>
-                  )}
-                  <div className="space-y-1">
-                    <h3 className="font-bold text-slate-900">{unit.title}</h3>
-                    {unit.personName && (
-                      <p className="text-xs font-bold text-[#1B6B50]">
-                        {unit.personName}
-                      </p>
+                    ) : (
+                      <UserCheck className="w-9 h-9 text-amber-300" />
                     )}
                   </div>
-                  <p className="text-sm text-slate-600 leading-relaxed">
-                    {unit.desc}
-                  </p>
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
+                      Kepala Sekolah
+                    </p>
+                    <p className="font-bold text-base sm:text-lg mt-0.5">
+                      {profile.principalName}
+                    </p>
+                  </div>
                 </div>
-              );
-            })}
-          </div>
+              </div>
 
-          {/* Wali Kelas */}
-          <div className="rounded-2xl border border-[#13315C]/15 bg-[#13315C]/5 p-6 flex items-start gap-4">
-            <Shield className="w-6 h-6 text-[#13315C] shrink-0 mt-0.5" />
-            <div>
-              <h4 className="font-bold text-[#13315C]">{footerTitle}</h4>
-              <p className="text-sm text-slate-600 mt-1">{footerDesc}</p>
+              {/* Ketua Komite di kanan */}
+              <div className="flex flex-col md:flex-row items-center gap-2">
+                <div className="hidden md:block w-8 h-0.5 bg-slate-300 shrink-0" />
+                <div className="w-full max-w-xs space-y-2">
+                  {komiteUnits.map((unit) => (
+                    <OrgCard key={unit.id} unit={unit} variant="accent" />
+                  ))}
+                </div>
+              </div>
             </div>
+
+            {/* Garis vertikal utama */}
+            <div className="w-0.5 h-8 bg-slate-300" />
+
+            {/* 2. Bendahara & Operator */}
+            {stafUnits.length > 0 && (
+              <>
+                <div className="w-full max-w-2xl">
+                  <div className="hidden sm:block h-0.5 bg-slate-300 mx-auto w-1/2" />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-8 mt-0 sm:mt-3">
+                    {stafUnits.map((unit) => (
+                      <OrgCard key={unit.id} unit={unit} />
+                    ))}
+                  </div>
+                </div>
+                <div className="w-0.5 h-8 bg-slate-300" />
+              </>
+            )}
+
+            {/* 3. Kepala Perpus */}
+            {perpusUnits.length > 0 && (
+              <>
+                <div className="w-full max-w-xs">
+                  {perpusUnits.map((unit) => (
+                    <OrgCard key={unit.id} unit={unit} />
+                  ))}
+                </div>
+                <div className="w-0.5 h-8 bg-slate-300" />
+              </>
+            )}
+
+            {/* 4. Wali Kelas I - VI */}
+            {waliUnits.length > 0 && (
+              <>
+                <div className="w-full">
+                  <div className="hidden lg:block h-0.5 bg-slate-300 mx-auto w-5/6" />
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-0 lg:mt-3">
+                    {waliUnits.map((unit) => (
+                      <OrgCard key={unit.id} unit={unit} variant="compact" />
+                    ))}
+                  </div>
+                </div>
+                <div className="w-0.5 h-8 bg-slate-300" />
+              </>
+            )}
+
+            {/* 5. Guru Mapel & Guru Mapel PJOK */}
+            {mapelUnits.length > 0 && (
+              <>
+                <div className="w-full max-w-2xl">
+                  <div className="hidden sm:block h-0.5 bg-slate-300 mx-auto w-1/2" />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-8 mt-0 sm:mt-3">
+                    {mapelUnits.map((unit) => (
+                      <OrgCard key={unit.id} unit={unit} />
+                    ))}
+                  </div>
+                </div>
+                <div className="w-0.5 h-8 bg-slate-300" />
+              </>
+            )}
+
+            {/* 6. Siswa-Siswi -> Penjaga Sekolah -> Masyarakat */}
+            {bawahUnits.length > 0 && (
+              <div className="w-full max-w-xs flex flex-col items-center">
+                {bawahUnits.map((unit, idx) => (
+                  <div key={unit.id} className="w-full flex flex-col items-center">
+                    {idx > 0 && <div className="w-0.5 h-5 bg-slate-300" />}
+                    <div className="w-full">
+                      <OrgCard unit={unit} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </section>

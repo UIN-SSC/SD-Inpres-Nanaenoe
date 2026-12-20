@@ -10,7 +10,13 @@ import {
   DEFAULT_ORG_UNITS,
 } from "@/lib/default-data";
 import { compressImageToDataUrl } from "@/lib/image-upload";
-import type { AgendaItem, FacilityItem, OrgUnit, SchoolProfile } from "@/lib/types";
+import type {
+  AgendaItem,
+  FacilityItem,
+  OrgLevel,
+  OrgUnit,
+  SchoolProfile,
+} from "@/lib/types";
 import {
   Building2,
   Calendar,
@@ -51,6 +57,7 @@ export default function AdminProfilSubmenuPage() {
 
   // Form states for OrgUnit
   const [editOrgId, setEditOrgId] = useState<string | null>(null);
+  const [orgLevel, setOrgLevel] = useState<OrgLevel>("wali");
   const [orgTitle, setOrgTitle] = useState("");
   const [orgPersonName, setOrgPersonName] = useState("");
   const [orgPhotoDataUrl, setOrgPhotoDataUrl] = useState("");
@@ -135,6 +142,7 @@ export default function AdminProfilSubmenuPage() {
         u.id === editOrgId
           ? {
               ...u,
+              level: orgLevel,
               title: orgTitle,
               personName: orgPersonName,
               photoDataUrl: orgPhotoDataUrl,
@@ -147,6 +155,7 @@ export default function AdminProfilSubmenuPage() {
         ...orgUnits,
         {
           id: `org-${Date.now()}`,
+          level: orgLevel,
           title: orgTitle,
           personName: orgPersonName,
           photoDataUrl: orgPhotoDataUrl,
@@ -156,6 +165,7 @@ export default function AdminProfilSubmenuPage() {
     }
     setOrgUnits(next);
     setEditOrgId(null);
+    setOrgLevel("wali");
     setOrgTitle("");
     setOrgPersonName("");
     setOrgPhotoDataUrl("");
@@ -288,17 +298,32 @@ export default function AdminProfilSubmenuPage() {
           <>
             {/* 1. Struktur Organisasi */}
             <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
-              <div className="flex items-center gap-2.5">
-                <Network className="w-5 h-5 text-[#13315C]" />
-                <div>
-                  <h1 className="text-xl font-extrabold text-[#13315C]">
-                    Kelola Struktur Organisasi
-                  </h1>
-                  <p className="text-xs text-slate-500">
-                    Nama Kepala Sekolah mengikuti pengaturan di menu Ringkasan &amp;
-                    Profil.
-                  </p>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <Network className="w-5 h-5 text-[#13315C]" />
+                  <div>
+                    <h1 className="text-xl font-extrabold text-[#13315C]">
+                      Kelola Struktur Organisasi
+                    </h1>
+                    <p className="text-xs text-slate-500">
+                      Kepala Sekolah mengikuti pengaturan Profil. Anda dapat
+                      mengedit nama, foto dari PC, &amp; posisi tiap jabatan.
+                    </p>
+                  </div>
                 </div>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    setOrgUnits(DEFAULT_ORG_UNITS);
+                    await saveToFirestore(
+                      { orgUnits: DEFAULT_ORG_UNITS },
+                      "Bagan Struktur Organisasi berhasil disetel ke bagan standar sekolah."
+                    );
+                  }}
+                  className="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold hover:bg-amber-100"
+                >
+                  Muat Bagan Standar Sekolah
+                </button>
               </div>
 
               <form onSubmit={handleSaveOrgHeader} className="space-y-3 border-b border-slate-100 pb-6">
@@ -371,18 +396,30 @@ export default function AdminProfilSubmenuPage() {
                     </button>
                   )}
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <select
+                    value={orgLevel}
+                    onChange={(e) => setOrgLevel(e.target.value as OrgLevel)}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"
+                  >
+                    <option value="komite">Ketua Komite</option>
+                    <option value="staf">Bendahara / Operator</option>
+                    <option value="perpus">Kepala Perpus</option>
+                    <option value="wali">Wali Kelas I – VI</option>
+                    <option value="mapel">Guru Mapel / PJOK</option>
+                    <option value="bawah">Siswa / Penjaga / Masyarakat</option>
+                  </select>
                   <input
                     type="text"
                     required
-                    placeholder="Nama Bidang (Contoh: Urusan Kurikulum & Pembelajaran)"
+                    placeholder="Nama Jabatan (Contoh: Wali Kelas I)"
                     value={orgTitle}
                     onChange={(e) => setOrgTitle(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
                   />
                   <input
                     type="text"
-                    placeholder="Nama Penanggung Jawab (Opsional)"
+                    placeholder="Nama Petugas / Guru (Opsional)"
                     value={orgPersonName}
                     onChange={(e) => setOrgPersonName(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
@@ -487,6 +524,7 @@ export default function AdminProfilSubmenuPage() {
                         type="button"
                         onClick={() => {
                           setEditOrgId(u.id);
+                          setOrgLevel(u.level || "wali");
                           setOrgTitle(u.title);
                           setOrgPersonName(u.personName || "");
                           setOrgPhotoDataUrl(u.photoDataUrl || "");

@@ -5,8 +5,17 @@ export interface SchoolStats {
   accreditation: string;
 }
 
+export type OrgLevel =
+  | "komite"
+  | "staf"
+  | "perpus"
+  | "wali"
+  | "mapel"
+  | "bawah";
+
 export interface OrgUnit {
   id: string;
+  level?: OrgLevel;
   title: string;
   personName?: string;
   photoDataUrl?: string;
