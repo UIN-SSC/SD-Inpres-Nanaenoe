@@ -1,7 +1,8 @@
 import PageHeader from "@/components/PageHeader";
 import { getSchoolProfile } from "@/lib/firestore-data";
 import { DEFAULT_ORG_UNITS } from "@/lib/default-data";
-import { Users, Shield, BookOpen, Briefcase } from "lucide-react";
+import { getDriveImageUrl } from "@/lib/gdrive-urls";
+import { Users, Shield, BookOpen, Briefcase, UserCheck } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +21,9 @@ export default async function OrganisasiPage() {
   const footerDesc =
     profile.orgFooterDesc ||
     "Setiap rombongan belajar didampingi oleh wali kelas serta guru Pendidikan Agama dan PJOK yang berkoordinasi langsung dengan orang tua/wali murid.";
+  const principalImg = profile.principalPhotoDriveId
+    ? getDriveImageUrl(profile.principalPhotoDriveId)
+    : "";
 
   return (
     <div>
@@ -36,11 +40,27 @@ export default async function OrganisasiPage() {
         <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-10 shadow-xs space-y-8">
           {/* Pimpinan */}
           <div className="flex flex-col items-center text-center">
-            <div className="px-6 py-4 rounded-2xl bg-[#13315C] text-white shadow-md max-w-sm w-full">
-              <p className="text-xs font-bold uppercase tracking-wider text-amber-300">
-                Kepala Sekolah
-              </p>
-              <p className="font-bold text-lg mt-1">{profile.principalName}</p>
+            <div className="px-6 py-5 rounded-2xl bg-[#13315C] text-white shadow-md max-w-sm w-full flex flex-col items-center gap-3">
+              <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-amber-300 bg-white/10 flex items-center justify-center">
+                {principalImg ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={principalImg}
+                    alt={profile.principalName}
+                    className="w-full h-full object-cover object-top"
+                  />
+                ) : (
+                  <UserCheck className="w-9 h-9 text-amber-300" />
+                )}
+              </div>
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-amber-300">
+                  Kepala Sekolah
+                </p>
+                <p className="font-bold text-lg mt-0.5">
+                  {profile.principalName}
+                </p>
+              </div>
             </div>
             <div className="w-0.5 h-8 bg-slate-300" />
             <div className="px-5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-sm font-semibold">
@@ -57,14 +77,32 @@ export default async function OrganisasiPage() {
               return (
                 <div
                   key={unit.id}
-                  className="rounded-2xl border border-slate-200 p-6 bg-slate-50 space-y-2"
+                  className="rounded-2xl border border-slate-200 p-6 bg-slate-50 space-y-3 flex flex-col items-center text-center"
                 >
-                  <div
-                    className={`w-10 h-10 rounded-xl flex items-center justify-center ${style.bg}`}
-                  >
-                    <Icon className="w-5 h-5" />
+                  {unit.photoDataUrl ? (
+                    <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-white shadow-sm">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={unit.photoDataUrl}
+                        alt={unit.personName || unit.title}
+                        className="w-full h-full object-cover object-top"
+                      />
+                    </div>
+                  ) : (
+                    <div
+                      className={`w-12 h-12 rounded-xl flex items-center justify-center ${style.bg}`}
+                    >
+                      <Icon className="w-6 h-6" />
+                    </div>
+                  )}
+                  <div className="space-y-1">
+                    <h3 className="font-bold text-slate-900">{unit.title}</h3>
+                    {unit.personName && (
+                      <p className="text-xs font-bold text-[#1B6B50]">
+                        {unit.personName}
+                      </p>
+                    )}
                   </div>
-                  <h3 className="font-bold text-slate-900">{unit.title}</h3>
                   <p className="text-sm text-slate-600 leading-relaxed">
                     {unit.desc}
                   </p>

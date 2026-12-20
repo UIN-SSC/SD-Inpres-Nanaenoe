@@ -8,6 +8,8 @@ export interface SchoolStats {
 export interface OrgUnit {
   id: string;
   title: string;
+  personName?: string;
+  photoDataUrl?: string;
   desc: string;
 }
 
