@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
     const folderId =
       (formData.get("folderId") as string | null) ||
       process.env.GOOGLE_DRIVE_GALLERY_FOLDER_ID ||
-      "";
+      "1DilYkCPQewbm3SnBPjT39aRwwDDTUg7T";
     const makePublic = formData.get("makePublic") !== "false";
 
     if (!file) {

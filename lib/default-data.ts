@@ -37,6 +37,8 @@ export const DEFAULT_SCHOOL_PROFILE: SchoolProfile = {
     "Sejak awal berdirinya, sekolah ini telah menjadi pusat pembelajaran dan pembinaan karakter generasi muda di Kabupaten Belu, melahirkan ribuan alumni yang berkarya di berbagai bidang.",
     "Dengan semangat gotong royong antara tenaga pendidik, komite sekolah, dan pemerintah daerah, SD Inpres Nanaenoe terus berbenah meningkatkan mutu layanan pendidikan, sarana prasarana, serta pemanfaatan teknologi informasi.",
   ],
+  backupDriveFolderId:
+    "https://drive.google.com/drive/folders/1DilYkCPQewbm3SnBPjT39aRwwDDTUg7T?usp=drive_link",
   stats: {
     students: 186,
     teachers: 14,

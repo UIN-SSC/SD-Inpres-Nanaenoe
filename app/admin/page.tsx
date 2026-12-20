@@ -133,6 +133,8 @@ export default function AdminDashboardPage() {
       postsSnap,
       galleriesSnap,
       docsSnap,
+      achSnap,
+      eksSnap,
       ppdbSnap,
       msgSnap,
     ] = await Promise.all([
@@ -141,6 +143,8 @@ export default function AdminDashboardPage() {
       getDocs(collection(db, "posts")),
       getDocs(collection(db, "galleries")),
       getDocs(collection(db, "documents")),
+      getDocs(collection(db, "achievements")),
+      getDocs(collection(db, "extracurriculars")),
       getDocs(collection(db, "ppdb_registrations")),
       getDocs(collection(db, "messages")),
     ]);
@@ -152,6 +156,8 @@ export default function AdminDashboardPage() {
       posts: postsSnap.docs.map((d) => ({ id: d.id, ...d.data() })),
       galleries: galleriesSnap.docs.map((d) => ({ id: d.id, ...d.data() })),
       documents: docsSnap.docs.map((d) => ({ id: d.id, ...d.data() })),
+      achievements: achSnap.docs.map((d) => ({ id: d.id, ...d.data() })),
+      extracurriculars: eksSnap.docs.map((d) => ({ id: d.id, ...d.data() })),
       ppdb_registrations: ppdbSnap.docs.map((d) => ({ id: d.id, ...d.data() })),
       messages: msgSnap.docs.map((d) => ({ id: d.id, ...d.data() })),
     };
@@ -189,9 +195,12 @@ export default function AdminDashboardPage() {
       const data = await collectAllBackupData();
       if (!data) return;
 
-      const rawInput = (profile.backupDriveFolderId ?? "").trim();
+      const rawInput = (
+        profile.backupDriveFolderId ||
+        "https://drive.google.com/drive/folders/1DilYkCPQewbm3SnBPjT39aRwwDDTUg7T"
+      ).trim();
       const match = rawInput.match(/folders\/([a-zA-Z0-9_-]+)/);
-      const folderId = match ? match[1] : rawInput;
+      const folderId = match ? match[1] : rawInput || "1DilYkCPQewbm3SnBPjT39aRwwDDTUg7T";
       const scriptUrl = (profile.backupAppsScriptUrl ?? "").trim();
 
       if (db && (rawInput || scriptUrl)) {
