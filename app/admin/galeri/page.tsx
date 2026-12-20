@@ -9,12 +9,22 @@ import {
   getDocs,
   orderBy,
   query,
+  updateDoc,
 } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
 import AdminAuthGuard from "@/components/AdminAuthGuard";
 import { compressImageToDataUrl } from "@/lib/image-upload";
 import type { GalleryAlbum } from "@/lib/types";
-import { Upload, Plus, Trash2, Loader2, X, CheckCircle2, FolderOpen } from "lucide-react";
+import {
+  Upload,
+  Plus,
+  Trash2,
+  Loader2,
+  X,
+  CheckCircle2,
+  FolderOpen,
+  Edit3,
+} from "lucide-react";
 
 const GALLERY_CATEGORIES = [
   "Kegiatan Sekolah",
@@ -27,6 +37,7 @@ const GALLERY_CATEGORIES = [
 
 export default function AdminGaleriPage() {
   const [albums, setAlbums] = useState<GalleryAlbum[]>([]);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("Kegiatan Sekolah");
   const [eventDate, setEventDate] = useState("");
@@ -77,26 +88,51 @@ export default function AdminGaleriPage() {
     }
   }
 
+  function resetForm() {
+    setEditingId(null);
+    setTitle("");
+    setCategory("Kegiatan Sekolah");
+    setEventDate("");
+    setDescription("");
+    setPhotos([]);
+  }
+
+  function startEditAlbum(album: GalleryAlbum) {
+    setEditingId(album.id);
+    setTitle(album.title);
+    setCategory(album.category || "Kegiatan Sekolah");
+    setEventDate(album.eventDate);
+    setDescription(album.description || "");
+    setPhotos(album.photos || []);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   async function handleAddAlbum(e: FormEvent) {
     e.preventDefault();
     if (!db) return;
     setSaving(true);
     try {
-      await addDoc(collection(db, "galleries"), {
-        title,
-        category,
-        eventDate,
-        description,
-        driveFolderId: "pc-upload",
-        type: "photo",
-        featured: true,
-        photos,
-      });
-      setTitle("");
-      setCategory("Kegiatan Sekolah");
-      setEventDate("");
-      setDescription("");
-      setPhotos([]);
+      if (editingId) {
+        await updateDoc(doc(db, "galleries", editingId), {
+          title,
+          category,
+          eventDate,
+          description,
+          photos,
+        });
+      } else {
+        await addDoc(collection(db, "galleries"), {
+          title,
+          category,
+          eventDate,
+          description,
+          driveFolderId: "pc-upload",
+          type: "photo",
+          featured: true,
+          photos,
+        });
+      }
+      resetForm();
       await loadAlbums();
     } finally {
       setSaving(false);
@@ -166,16 +202,31 @@ export default function AdminGaleriPage() {
   return (
     <AdminAuthGuard>
       <div className="space-y-8">
-        {/* Form Buat Album & Upload Foto dari PC */}
+        {/* Form Buat / Edit Album & Upload Foto dari PC */}
         <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-5">
-          <div>
-            <h1 className="text-xl font-extrabold text-[#13315C]">
-              Tambah Album Galeri (Upload dari PC)
-            </h1>
-            <p className="text-xs text-slate-500 mt-1">
-              Pilih hingga 8 foto kegiatan langsung dari komputer/HP Anda untuk
-              ditampilkan di halaman Galeri.
-            </p>
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <h1 className="text-xl font-extrabold text-[#13315C]">
+                {editingId
+                  ? "Edit Album Galeri"
+                  : "Tambah Album Galeri (Upload dari PC)"}
+              </h1>
+              <p className="text-xs text-slate-500 mt-1">
+                {editingId
+                  ? "Perbarui judul, kategori, tanggal, atau foto pada album galeri ini."
+                  : "Pilih hingga 8 foto kegiatan langsung dari komputer/HP Anda untuk ditampilkan di halaman Galeri."}
+              </p>
+            </div>
+            {editingId && (
+              <button
+                type="button"
+                onClick={resetForm}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-800"
+              >
+                <X className="w-4 h-4" />
+                <span>Batal Edit</span>
+              </button>
+            )}
           </div>
 
           <form onSubmit={handleAddAlbum} className="space-y-4">
@@ -289,11 +340,17 @@ export default function AdminGaleriPage() {
 
             <button
               type="submit"
-              disabled={saving || photos.length === 0}
+              disabled={saving || (!editingId && photos.length === 0)}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1B6B50] text-white font-bold text-sm hover:bg-[#14533e] disabled:opacity-60"
             >
               <Plus className="w-4 h-4" />
-              <span>{saving ? "Menyimpan Album..." : "Simpan Album Galeri"}</span>
+              <span>
+                {saving
+                  ? "Menyimpan..."
+                  : editingId
+                  ? "Simpan Perubahan"
+                  : "Simpan Album Galeri"}
+              </span>
             </button>
           </form>
         </div>
@@ -428,14 +485,24 @@ export default function AdminGaleriPage() {
                       {album.eventDate} • {album.photos?.length ?? 0} foto
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteAlbum(album.id)}
-                    className="p-2 rounded-lg text-red-600 hover:bg-red-50"
-                    title="Hapus Album"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => startEditAlbum(album)}
+                      className="p-2 rounded-lg text-[#13315C] hover:bg-slate-100"
+                      title="Edit Album"
+                    >
+                      <Edit3 className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteAlbum(album.id)}
+                      className="p-2 rounded-lg text-red-600 hover:bg-red-50"
+                      title="Hapus Album"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
