@@ -13,7 +13,8 @@ import {
   Sparkles,
 } from "lucide-react";
 import AnnouncementTicker from "@/components/AnnouncementTicker";
-import { getPosts, getSchoolProfile } from "@/lib/firestore-data";
+import TeacherCarousel from "@/components/TeacherCarousel";
+import { getPosts, getSchoolProfile, getTeachers } from "@/lib/firestore-data";
 import { getDriveImageUrl } from "@/lib/gdrive-urls";
 
 export const dynamic = "force-dynamic";
@@ -50,9 +51,10 @@ const FEATURED_PROGRAMS = [
 ];
 
 export default async function HomePage() {
-  const [profile, posts] = await Promise.all([
+  const [profile, posts, teachers] = await Promise.all([
     getSchoolProfile(),
     getPosts(6),
+    getTeachers(),
   ]);
 
   const announcements = posts.filter((p) => p.category === "pengumuman");
@@ -279,6 +281,9 @@ export default async function HomePage() {
             </div>
           </div>
         </div>
+
+        {/* Baris Tenaga Pendidik (5 Card, Geser Otomatis Tiap 10 Detik) */}
+        <TeacherCarousel teachers={teachers} />
       </section>
 
       {/* 5. Berita & Kegiatan Terbaru */}

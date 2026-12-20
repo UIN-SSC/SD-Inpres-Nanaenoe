@@ -30,3 +30,18 @@
 .animate-marquee:hover {
   animation-play-state: paused;
 }
+
+@keyframes slideFromRight {
+  0% {
+    opacity: 0.7;
+    transform: translateX(40px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.teacher-slide-left {
+  animation: slideFromRight 0.7s ease-out;
+}
