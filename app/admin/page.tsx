@@ -36,6 +36,7 @@ export default function AdminDashboardPage() {
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [uploadingSlides, setUploadingSlides] = useState(false);
   const [savedMsg, setSavedMsg] = useState("");
+  const [saveError, setSaveError] = useState("");
   const [photoStatus, setPhotoStatus] = useState("");
   const [backingUp, setBackingUp] = useState(false);
   const [backupMsg, setBackupMsg] = useState("");
@@ -118,7 +119,7 @@ export default function AdminDashboardPage() {
       const current = profile.heroSlides ?? ["/images/hero-sekolah.jpg"];
       const added: string[] = [];
       for (const file of Array.from(fileList).slice(0, 6)) {
-        const dataUrl = await compressImageToDataUrl(file, 1280, 0.8);
+        const dataUrl = await compressImageToDataUrl(file, 1000, 0.72);
         added.push(dataUrl);
       }
       setProfile((prev) => ({
@@ -139,17 +140,41 @@ export default function AdminDashboardPage() {
     }));
   }
 
+  async function handleSaveSlider() {
+    if (!db) return;
+    setSaving(true);
+    setSavedMsg("");
+    setSaveError("");
+    try {
+      await setDoc(
+        doc(db, "settings", "school_profile"),
+        { heroSlides: profile.heroSlides ?? [] },
+        { merge: true }
+      );
+      setSavedMsg("Foto Slider Beranda berhasil disimpan dan ditayangkan!");
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setSaveError(`Gagal menyimpan slider: ${msg}`);
+    } finally {
+      setSaving(false);
+    }
+  }
+
   async function handleSave(e: FormEvent) {
     e.preventDefault();
     if (!db) return;
     setSaving(true);
     setSavedMsg("");
+    setSaveError("");
     try {
       await setDoc(doc(db, "settings", "school_profile"), profile, {
         merge: true,
       });
       setSavedMsg("Seluruh profil, foto & sambutan kepala sekolah berhasil disimpan.");
       setPhotoStatus("");
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setSaveError(`Gagal menyimpan data: ${msg}`);
     } finally {
       setSaving(false);
     }
@@ -426,6 +451,12 @@ export default function AdminDashboardPage() {
                 </div>
               )}
 
+              {saveError && (
+                <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-sm">
+                  {saveError}
+                </div>
+              )}
+
               {/* Bagian Khusus Foto & Kata Sambutan Kepala Sekolah */}
               <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 sm:p-6 space-y-5">
                 <h2 className="text-base font-extrabold text-[#13315C]">
@@ -624,26 +655,37 @@ export default function AdminDashboardPage() {
                       kanan ke kiri di bagian atas beranda.
                     </p>
                   </div>
-                  <label className="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#13315C] text-white text-xs font-bold hover:bg-[#0F2444] transition-colors">
-                    {uploadingSlides ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                    ) : (
-                      <Upload className="w-4 h-4" />
-                    )}
-                    <span>
-                      {uploadingSlides
-                        ? "Memproses..."
-                        : "Tambah Foto Slider dari PC"}
-                    </span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      multiple
-                      onChange={handleHeroSlidesUpload}
-                      disabled={uploadingSlides}
-                      className="hidden"
-                    />
-                  </label>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label className="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#13315C] text-white text-xs font-bold hover:bg-[#0F2444] transition-colors">
+                      {uploadingSlides ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <Upload className="w-4 h-4" />
+                      )}
+                      <span>
+                        {uploadingSlides
+                          ? "Memproses..."
+                          : "Tambah Foto Slider dari PC"}
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        onChange={handleHeroSlidesUpload}
+                        disabled={uploadingSlides}
+                        className="hidden"
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      onClick={handleSaveSlider}
+                      disabled={saving}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1B6B50] text-white text-xs font-bold hover:bg-[#14533e] disabled:opacity-60"
+                    >
+                      <Save className="w-3.5 h-3.5" />
+                      <span>{saving ? "Menyimpan..." : "Simpan Slider"}</span>
+                    </button>
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">

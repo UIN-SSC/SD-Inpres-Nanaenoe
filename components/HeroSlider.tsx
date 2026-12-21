@@ -45,7 +45,7 @@ export default function HeroSlider({
         style={{ transform: `translateX(-${currentIndex * 100}%)` }}
       >
         {activeSlides.map((src, idx) => (
-          <div key={idx} className="w-full h-full shrink-0 relative">
+          <div key={idx} className="flex-none w-full h-full relative">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={src}
