@@ -22,6 +22,7 @@ import type {
   Achievement,
   Extracurricular,
   GalleryAlbum,
+  HeroSlideItem,
   Post,
   SchoolDocument,
   SchoolProfile,
@@ -37,9 +38,9 @@ function toIsoDate(value: unknown): string {
   return new Date().toISOString();
 }
 
-export async function getHeroSlides(): Promise<string[]> {
+export async function getHeroSlides(): Promise<HeroSlideItem[]> {
   if (!isFirebaseConfigured || !db) {
-    return ["/images/hero-sekolah.jpg"];
+    return [{ src: "/images/hero-sekolah.jpg", title: "Gedung SD Inpres Nanaenoe" }];
   }
 
   try {
@@ -52,9 +53,12 @@ export async function getHeroSlides(): Promise<string[]> {
             getDoc(doc(db!, "settings", `hero_slide_${i}`))
           )
         );
-        const slides = slideSnaps
+        const slides: HeroSlideItem[] = slideSnaps
           .filter((s) => s.exists() && Boolean(s.data().src))
-          .map((s) => String(s.data()!.src));
+          .map((s) => ({
+            src: String(s.data()!.src),
+            title: s.data()!.title ? String(s.data()!.title) : "",
+          }));
         if (slides.length > 0) return slides;
       }
     }
@@ -62,11 +66,15 @@ export async function getHeroSlides(): Promise<string[]> {
     const profileSnap = await getDoc(doc(db, "settings", "school_profile"));
     if (profileSnap.exists()) {
       const arr = profileSnap.data().heroSlides;
-      if (Array.isArray(arr) && arr.length > 0) return arr;
+      if (Array.isArray(arr) && arr.length > 0) {
+        return arr.map((item: string | HeroSlideItem) =>
+          typeof item === "string" ? { src: item, title: "" } : item
+        );
+      }
     }
-    return ["/images/hero-sekolah.jpg"];
+    return [{ src: "/images/hero-sekolah.jpg", title: "Gedung SD Inpres Nanaenoe" }];
   } catch {
-    return ["/images/hero-sekolah.jpg"];
+    return [{ src: "/images/hero-sekolah.jpg", title: "Gedung SD Inpres Nanaenoe" }];
   }
 }
 

@@ -8,7 +8,7 @@ import AdminAuthGuard from "@/components/AdminAuthGuard";
 import { DEFAULT_SCHOOL_PROFILE } from "@/lib/default-data";
 import { getDriveImageUrl } from "@/lib/gdrive-urls";
 import { compressImageToDataUrl } from "@/lib/image-upload";
-import type { SchoolProfile } from "@/lib/types";
+import type { HeroSlideItem, SchoolProfile } from "@/lib/types";
 import {
   CheckCircle2,
   Loader2,
@@ -25,6 +25,9 @@ import {
 
 export default function AdminDashboardPage() {
   const [profile, setProfile] = useState<SchoolProfile>(DEFAULT_SCHOOL_PROFILE);
+  const [heroSlides, setHeroSlides] = useState<HeroSlideItem[]>([
+    { src: "/images/hero-sekolah.jpg", title: "" },
+  ]);
   const [counts, setCounts] = useState({
     posts: 0,
     teachers: 0,
@@ -64,7 +67,7 @@ export default function AdminDashboardPage() {
           getDocs(collection(db, "messages")),
         ]);
 
-        let loadedSlides: string[] = [];
+        let loadedSlides: HeroSlideItem[] = [];
         if (metaSnap.exists()) {
           const count = Number(metaSnap.data().count ?? 0);
           if (count > 0) {
@@ -75,19 +78,27 @@ export default function AdminDashboardPage() {
             );
             loadedSlides = slideSnaps
               .filter((s) => s.exists() && Boolean(s.data().src))
-              .map((s) => String(s.data()!.src));
+              .map((s) => ({
+                src: String(s.data()!.src),
+                title: s.data()!.title ? String(s.data()!.title) : "",
+              }));
           }
         }
 
         if (profileSnap.exists()) {
           const data = profileSnap.data() as Partial<SchoolProfile>;
+          if (loadedSlides.length > 0) {
+            setHeroSlides(loadedSlides);
+          } else if (Array.isArray(data.heroSlides) && data.heroSlides.length > 0) {
+            setHeroSlides(
+              data.heroSlides.map((s) =>
+                typeof s === "string" ? { src: s, title: "" } : s
+              )
+            );
+          }
           setProfile({
             ...DEFAULT_SCHOOL_PROFILE,
             ...data,
-            heroSlides:
-              loadedSlides.length > 0
-                ? loadedSlides
-                : data.heroSlides ?? ["/images/hero-sekolah.jpg"],
             stats: {
               ...DEFAULT_SCHOOL_PROFILE.stats,
               ...(data.stats ?? {}),
@@ -142,35 +153,55 @@ export default function AdminDashboardPage() {
     if (!fileList?.length) return;
     setUploadingSlides(true);
     try {
-      const current = profile.heroSlides ?? ["/images/hero-sekolah.jpg"];
-      const added: string[] = [];
+      const added: HeroSlideItem[] = [];
       for (const file of Array.from(fileList).slice(0, 10)) {
         const dataUrl = await compressImageToDataUrl(file, 1000, 0.72);
-        added.push(dataUrl);
+        added.push({ src: dataUrl, title: "" });
       }
-      setProfile((prev) => ({
-        ...prev,
-        heroSlides: [...current, ...added].slice(0, 10),
-      }));
+      setHeroSlides((prev) => [...prev, ...added].slice(0, 10));
     } finally {
       setUploadingSlides(false);
       e.target.value = "";
     }
   }
 
-  function handleRemoveHeroSlide(index: number) {
-    const current = profile.heroSlides ?? ["/images/hero-sekolah.jpg"];
-    setProfile((prev) => ({
-      ...prev,
-      heroSlides: current.filter((_, i) => i !== index),
-    }));
+  async function handleReplaceHeroSlide(
+    index: number,
+    e: ChangeEvent<HTMLInputElement>
+  ) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingSlides(true);
+    try {
+      const dataUrl = await compressImageToDataUrl(file, 1000, 0.72);
+      setHeroSlides((prev) =>
+        prev.map((item, i) => (i === index ? { ...item, src: dataUrl } : item))
+      );
+    } finally {
+      setUploadingSlides(false);
+      e.target.value = "";
+    }
   }
 
-  async function saveSlidesSeparately(slidesToSave: string[]) {
+  function handleSlideTitleChange(index: number, title: string) {
+    setHeroSlides((prev) =>
+      prev.map((item, i) => (i === index ? { ...item, title } : item))
+    );
+  }
+
+  function handleRemoveHeroSlide(index: number) {
+    setHeroSlides((prev) => prev.filter((_, i) => i !== index));
+  }
+
+  async function saveSlidesSeparately(slidesToSave: HeroSlideItem[]) {
     if (!db) return;
     await Promise.all(
-      slidesToSave.map((src, i) =>
-        setDoc(doc(db!, "settings", `hero_slide_${i}`), { src, order: i })
+      slidesToSave.map((slide, i) =>
+        setDoc(doc(db!, "settings", `hero_slide_${i}`), {
+          src: slide.src,
+          title: slide.title ?? "",
+          order: i,
+        })
       )
     );
     await setDoc(doc(db, "settings", "hero_slides_meta"), {
@@ -184,15 +215,14 @@ export default function AdminDashboardPage() {
     setSavedMsg("");
     setSaveError("");
     try {
-      const slidesToSave = profile.heroSlides ?? [];
-      await saveSlidesSeparately(slidesToSave);
+      await saveSlidesSeparately(heroSlides);
       await setDoc(
         doc(db, "settings", "school_profile"),
         { heroSlides: [] },
         { merge: true }
       );
       setSavedMsg(
-        `${slidesToSave.length} foto Slider Beranda berhasil disimpan dan ditayangkan!`
+        `${heroSlides.length} foto & judul Slider Beranda berhasil disimpan dan ditayangkan!`
       );
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
@@ -209,8 +239,7 @@ export default function AdminDashboardPage() {
     setSavedMsg("");
     setSaveError("");
     try {
-      const slidesToSave = profile.heroSlides ?? [];
-      await saveSlidesSeparately(slidesToSave);
+      await saveSlidesSeparately(heroSlides);
       await setDoc(
         doc(db, "settings", "school_profile"),
         { ...profile, heroSlides: [] },
@@ -734,32 +763,56 @@ export default function AdminDashboardPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                  {(profile.heroSlides && profile.heroSlides.length > 0
-                    ? profile.heroSlides
-                    : ["/images/hero-sekolah.jpg"]
-                  ).map((src, idx) => (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {heroSlides.map((slide, idx) => (
                     <div
                       key={idx}
-                      className="relative aspect-[16/9] rounded-xl overflow-hidden border border-slate-200 bg-slate-200"
+                      className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs flex flex-col"
                     >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={src}
-                        alt={`Slide ${idx + 1}`}
-                        className="w-full h-full object-cover"
-                      />
-                      <span className="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded-md bg-black/65 text-white text-[10px] font-bold">
-                        Slide {idx + 1}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveHeroSlide(idx)}
-                        className="absolute top-1.5 right-1.5 p-1 rounded-full bg-black/70 text-white hover:bg-red-600"
-                        title="Hapus Slide"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                      <div className="relative aspect-[16/9] bg-slate-200">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={slide.src}
+                          alt={slide.title || `Slide ${idx + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                        <span className="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded-md bg-black/70 text-white text-[10px] font-bold">
+                          Slide {idx + 1}
+                        </span>
+                      </div>
+
+                      <div className="p-3 space-y-2.5">
+                        <input
+                          type="text"
+                          value={slide.title ?? ""}
+                          onChange={(e) =>
+                            handleSlideTitleChange(idx, e.target.value)
+                          }
+                          placeholder="Judul foto / kegiatan..."
+                          className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#13315C]/25"
+                        />
+                        <div className="flex items-center justify-between gap-2">
+                          <label className="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#13315C] text-[11px] font-bold transition-colors">
+                            <Upload className="w-3.5 h-3.5" />
+                            <span>Ganti Foto</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              onChange={(e) => handleReplaceHeroSlide(idx, e)}
+                              disabled={uploadingSlides}
+                              className="hidden"
+                            />
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveHeroSlide(idx)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 text-[11px] font-bold transition-colors"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span>Hapus</span>
+                          </button>
+                        </div>
+                      </div>
                     </div>
                   ))}
                 </div>

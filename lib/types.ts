@@ -41,6 +41,11 @@ export interface CurriculumPhase {
   desc: string;
 }
 
+export interface HeroSlideItem {
+  src: string;
+  title?: string;
+}
+
 export interface SchoolProfile {
   schoolName: string;
   npsn?: string;
