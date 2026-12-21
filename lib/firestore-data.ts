@@ -37,6 +37,39 @@ function toIsoDate(value: unknown): string {
   return new Date().toISOString();
 }
 
+export async function getHeroSlides(): Promise<string[]> {
+  if (!isFirebaseConfigured || !db) {
+    return ["/images/hero-sekolah.jpg"];
+  }
+
+  try {
+    const metaSnap = await getDoc(doc(db, "settings", "hero_slides_meta"));
+    if (metaSnap.exists()) {
+      const count = Number(metaSnap.data().count ?? 0);
+      if (count > 0) {
+        const slideSnaps = await Promise.all(
+          Array.from({ length: count }, (_, i) =>
+            getDoc(doc(db!, "settings", `hero_slide_${i}`))
+          )
+        );
+        const slides = slideSnaps
+          .filter((s) => s.exists() && Boolean(s.data().src))
+          .map((s) => String(s.data()!.src));
+        if (slides.length > 0) return slides;
+      }
+    }
+
+    const profileSnap = await getDoc(doc(db, "settings", "school_profile"));
+    if (profileSnap.exists()) {
+      const arr = profileSnap.data().heroSlides;
+      if (Array.isArray(arr) && arr.length > 0) return arr;
+    }
+    return ["/images/hero-sekolah.jpg"];
+  } catch {
+    return ["/images/hero-sekolah.jpg"];
+  }
+}
+
 export async function getSchoolProfile(): Promise<SchoolProfile> {
   if (!isFirebaseConfigured || !db) {
     return DEFAULT_SCHOOL_PROFILE;

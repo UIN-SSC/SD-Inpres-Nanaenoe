@@ -15,7 +15,12 @@ import {
 import AnnouncementTicker from "@/components/AnnouncementTicker";
 import HeroSlider from "@/components/HeroSlider";
 import TeacherCarousel from "@/components/TeacherCarousel";
-import { getPosts, getSchoolProfile, getTeachers } from "@/lib/firestore-data";
+import {
+  getHeroSlides,
+  getPosts,
+  getSchoolProfile,
+  getTeachers,
+} from "@/lib/firestore-data";
 import { getDriveImageUrl } from "@/lib/gdrive-urls";
 
 export const dynamic = "force-dynamic";
@@ -52,10 +57,11 @@ const FEATURED_PROGRAMS = [
 ];
 
 export default async function HomePage() {
-  const [profile, posts, teachers] = await Promise.all([
+  const [profile, posts, teachers, heroSlides] = await Promise.all([
     getSchoolProfile(),
     getPosts(6),
     getTeachers(),
+    getHeroSlides(),
   ]);
 
   const latestPosts = posts.slice(0, 4);
@@ -67,11 +73,7 @@ export default async function HomePage() {
     <div>
       {/* 1. Hero Slider (Transisi kanan ke kiri tiap 10 detik, opacity overlay 0) */}
       <HeroSlider
-        slides={
-          profile.heroSlides && profile.heroSlides.length > 0
-            ? profile.heroSlides
-            : ["/images/hero-sekolah.jpg"]
-        }
+        slides={heroSlides}
         schoolName={profile.schoolName}
         accreditation={profile.stats.accreditation}
       />

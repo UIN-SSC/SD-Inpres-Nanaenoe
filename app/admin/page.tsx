@@ -48,20 +48,46 @@ export default function AdminDashboardPage() {
         return;
       }
       try {
-        const [profileSnap, postsSnap, teachersSnap, ppdbSnap, msgSnap] =
-          await Promise.all([
-            getDoc(doc(db, "settings", "school_profile")),
-            getDocs(collection(db, "posts")),
-            getDocs(collection(db, "teachers")),
-            getDocs(collection(db, "ppdb_registrations")),
-            getDocs(collection(db, "messages")),
-          ]);
+        const [
+          profileSnap,
+          metaSnap,
+          postsSnap,
+          teachersSnap,
+          ppdbSnap,
+          msgSnap,
+        ] = await Promise.all([
+          getDoc(doc(db, "settings", "school_profile")),
+          getDoc(doc(db, "settings", "hero_slides_meta")),
+          getDocs(collection(db, "posts")),
+          getDocs(collection(db, "teachers")),
+          getDocs(collection(db, "ppdb_registrations")),
+          getDocs(collection(db, "messages")),
+        ]);
+
+        let loadedSlides: string[] = [];
+        if (metaSnap.exists()) {
+          const count = Number(metaSnap.data().count ?? 0);
+          if (count > 0) {
+            const slideSnaps = await Promise.all(
+              Array.from({ length: count }, (_, i) =>
+                getDoc(doc(db!, "settings", `hero_slide_${i}`))
+              )
+            );
+            loadedSlides = slideSnaps
+              .filter((s) => s.exists() && Boolean(s.data().src))
+              .map((s) => String(s.data()!.src));
+          }
+        }
 
         if (profileSnap.exists()) {
           const data = profileSnap.data() as Partial<SchoolProfile>;
           setProfile({
             ...DEFAULT_SCHOOL_PROFILE,
             ...data,
+            heroSlides:
+              loadedSlides.length > 0
+                ? loadedSlides
+                : data.heroSlides ?? ["/images/hero-sekolah.jpg"],
             stats: {
               ...DEFAULT_SCHOOL_PROFILE.stats,
               ...(data.stats ?? {}),
@@ -118,13 +144,13 @@ export default function AdminDashboardPage() {
     try {
       const current = profile.heroSlides ?? ["/images/hero-sekolah.jpg"];
       const added: string[] = [];
-      for (const file of Array.from(fileList).slice(0, 6)) {
+      for (const file of Array.from(fileList).slice(0, 10)) {
         const dataUrl = await compressImageToDataUrl(file, 1000, 0.72);
         added.push(dataUrl);
       }
       setProfile((prev) => ({
         ...prev,
-        heroSlides: [...current, ...added].slice(0, 6),
+        heroSlides: [...current, ...added].slice(0, 10),
       }));
     } finally {
       setUploadingSlides(false);
@@ -140,18 +166,34 @@ export default function AdminDashboardPage() {
     }));
   }
 
+  async function saveSlidesSeparately(slidesToSave: string[]) {
+    if (!db) return;
+    await Promise.all(
+      slidesToSave.map((src, i) =>
+        setDoc(doc(db!, "settings", `hero_slide_${i}`), { src, order: i })
+      )
+    );
+    await setDoc(doc(db, "settings", "hero_slides_meta"), {
+      count: slidesToSave.length,
+    });
+  }
+
   async function handleSaveSlider() {
     if (!db) return;
     setSaving(true);
     setSavedMsg("");
     setSaveError("");
     try {
+      const slidesToSave = profile.heroSlides ?? [];
+      await saveSlidesSeparately(slidesToSave);
       await setDoc(
         doc(db, "settings", "school_profile"),
-        { heroSlides: profile.heroSlides ?? [] },
+        { heroSlides: [] },
         { merge: true }
       );
-      setSavedMsg("Foto Slider Beranda berhasil disimpan dan ditayangkan!");
+      setSavedMsg(
+        `${slidesToSave.length} foto Slider Beranda berhasil disimpan dan ditayangkan!`
+      );
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       setSaveError(`Gagal menyimpan slider: ${msg}`);
@@ -167,10 +209,14 @@ export default function AdminDashboardPage() {
     setSavedMsg("");
     setSaveError("");
     try {
-      await setDoc(doc(db, "settings", "school_profile"), profile, {
-        merge: true,
-      });
-      setSavedMsg("Seluruh profil, foto & sambutan kepala sekolah berhasil disimpan.");
+      const slidesToSave = profile.heroSlides ?? [];
+      await saveSlidesSeparately(slidesToSave);
+      await setDoc(
+        doc(db, "settings", "school_profile"),
+        { ...profile, heroSlides: [] },
+        { merge: true }
+      );
+      setSavedMsg("Seluruh profil, slider, foto & sambutan berhasil disimpan.");
       setPhotoStatus("");
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
@@ -651,7 +697,7 @@ export default function AdminDashboardPage() {
                       Slider Foto Background Beranda (Geser Tiap 10 Detik)
                     </h2>
                     <p className="text-xs text-slate-500 mt-0.5">
-                      Upload hingga 6 foto dari PC untuk berganti otomatis dari
+                      Upload hingga 10 foto dari PC untuk berganti otomatis dari
                       kanan ke kiri di bagian atas beranda.
                     </p>
                   </div>
