@@ -104,9 +104,9 @@ export default function TeacherCarousel({ teachers }: TeacherCarouselProps) {
             return (
               <div
                 key={`${teacher.id}-${startIndex}-${idx}`}
-                className="rounded-2xl border border-slate-200 bg-slate-50/60 overflow-hidden hover:shadow-md hover:border-[#13315C]/30 transition-all flex flex-col"
+                className="rounded-2xl border border-slate-200 bg-slate-50/60 pt-5 pb-4 px-3 hover:shadow-md hover:border-[#13315C]/30 transition-all flex flex-col items-center"
               >
-                <div className="aspect-[4/4] bg-gradient-to-br from-[#13315C]/10 to-[#1B6B50]/15 flex items-center justify-center overflow-hidden">
+                <div className="w-28 h-32 sm:w-32 sm:h-36 rounded-2xl overflow-hidden bg-gradient-to-br from-[#13315C]/10 to-[#1B6B50]/15 border-2 border-amber-300/60 shadow-sm flex items-center justify-center shrink-0">
                   {photoUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -115,13 +115,13 @@ export default function TeacherCarousel({ teachers }: TeacherCarouselProps) {
                       className="w-full h-full object-cover object-top"
                     />
                   ) : (
-                    <div className="w-16 h-16 rounded-full bg-white shadow-xs flex items-center justify-center text-[#13315C]">
-                      <UserCheck className="w-8 h-8" />
+                    <div className="w-14 h-14 rounded-full bg-white shadow-xs flex items-center justify-center text-[#13315C]">
+                      <UserCheck className="w-7 h-7" />
                     </div>
                   )}
                 </div>
 
-                <div className="p-3.5 text-center flex-1 flex flex-col justify-center">
+                <div className="pt-3.5 text-center flex-1 flex flex-col justify-center w-full">
                   <span className="inline-flex items-center justify-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#1B6B50] bg-emerald-50 px-2 py-0.5 rounded-full mx-auto mb-1.5">
                     <GraduationCap className="w-3 h-3" />
                     <span className="truncate max-w-[120px]">

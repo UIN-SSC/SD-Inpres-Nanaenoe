@@ -29,24 +29,24 @@ export default async function GuruStafPage() {
             return (
               <div
                 key={teacher.id}
-                className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col"
+                className="bg-white rounded-2xl border border-slate-200 pt-6 pb-5 px-5 shadow-xs hover:shadow-md transition-all flex flex-col items-center text-center"
               >
-                <div className="aspect-[4/3] bg-gradient-to-br from-[#13315C]/10 to-[#1B6B50]/15 flex items-center justify-center overflow-hidden">
+                <div className="w-32 h-36 sm:w-36 sm:h-44 rounded-2xl overflow-hidden bg-gradient-to-br from-[#13315C]/10 to-[#1B6B50]/15 border-2 border-amber-300/60 shadow-sm flex items-center justify-center shrink-0">
                   {photoUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={photoUrl}
                       alt={teacher.name}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover object-top"
                     />
                   ) : (
-                    <div className="w-20 h-20 rounded-full bg-white shadow-xs flex items-center justify-center text-[#13315C]">
-                      <UserCheck className="w-10 h-10" />
+                    <div className="w-16 h-16 rounded-full bg-white shadow-xs flex items-center justify-center text-[#13315C]">
+                      <UserCheck className="w-8 h-8" />
                     </div>
                   )}
                 </div>
-                <div className="p-5 flex-1 flex flex-col">
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[#1B6B50] bg-emerald-50 px-2.5 py-0.5 rounded-full w-fit mb-2">
+                <div className="pt-4 flex-1 flex flex-col items-center w-full">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[#1B6B50] bg-emerald-50 px-2.5 py-0.5 rounded-full mb-2">
                     <GraduationCap className="w-3.5 h-3.5" />
                     {teacher.classAssigned}
                   </span>
