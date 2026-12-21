@@ -65,6 +65,7 @@ export interface SchoolProfile {
   curriculumSubtitle?: string;
   curriculumPhases?: CurriculumPhase[];
   curriculumSubjects?: string;
+  heroSlides?: string[];
   backupDriveFolderId?: string;
   backupAppsScriptUrl?: string;
   facebookUrl?: string;

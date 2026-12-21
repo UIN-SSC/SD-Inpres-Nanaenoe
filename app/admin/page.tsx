@@ -34,6 +34,7 @@ export default function AdminDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [uploadingSlides, setUploadingSlides] = useState(false);
   const [savedMsg, setSavedMsg] = useState("");
   const [photoStatus, setPhotoStatus] = useState("");
   const [backingUp, setBackingUp] = useState(false);
@@ -107,6 +108,35 @@ export default function AdminDashboardPage() {
       setUploadingPhoto(false);
       e.target.value = "";
     }
+  }
+
+  async function handleHeroSlidesUpload(e: ChangeEvent<HTMLInputElement>) {
+    const fileList = e.target.files;
+    if (!fileList?.length) return;
+    setUploadingSlides(true);
+    try {
+      const current = profile.heroSlides ?? ["/images/hero-sekolah.jpg"];
+      const added: string[] = [];
+      for (const file of Array.from(fileList).slice(0, 6)) {
+        const dataUrl = await compressImageToDataUrl(file, 1280, 0.8);
+        added.push(dataUrl);
+      }
+      setProfile((prev) => ({
+        ...prev,
+        heroSlides: [...current, ...added].slice(0, 6),
+      }));
+    } finally {
+      setUploadingSlides(false);
+      e.target.value = "";
+    }
+  }
+
+  function handleRemoveHeroSlide(index: number) {
+    const current = profile.heroSlides ?? ["/images/hero-sekolah.jpg"];
+    setProfile((prev) => ({
+      ...prev,
+      heroSlides: current.filter((_, i) => i !== index),
+    }));
   }
 
   async function handleSave(e: FormEvent) {
@@ -580,6 +610,71 @@ export default function AdminDashboardPage() {
                   }
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
                 />
+              </div>
+
+              {/* Pengaturan Slider Banner Beranda (Hero) */}
+              <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-base font-extrabold text-[#13315C]">
+                      Slider Foto Background Beranda (Geser Tiap 10 Detik)
+                    </h2>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Upload hingga 6 foto dari PC untuk berganti otomatis dari
+                      kanan ke kiri di bagian atas beranda.
+                    </p>
+                  </div>
+                  <label className="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#13315C] text-white text-xs font-bold hover:bg-[#0F2444] transition-colors">
+                    {uploadingSlides ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <Upload className="w-4 h-4" />
+                    )}
+                    <span>
+                      {uploadingSlides
+                        ? "Memproses..."
+                        : "Tambah Foto Slider dari PC"}
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      onChange={handleHeroSlidesUpload}
+                      disabled={uploadingSlides}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  {(profile.heroSlides && profile.heroSlides.length > 0
+                    ? profile.heroSlides
+                    : ["/images/hero-sekolah.jpg"]
+                  ).map((src, idx) => (
+                    <div
+                      key={idx}
+                      className="relative aspect-[16/9] rounded-xl overflow-hidden border border-slate-200 bg-slate-200"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={src}
+                        alt={`Slide ${idx + 1}`}
+                        className="w-full h-full object-cover"
+                      />
+                      <span className="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded-md bg-black/65 text-white text-[10px] font-bold">
+                        Slide {idx + 1}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveHeroSlide(idx)}
+                        className="absolute top-1.5 right-1.5 p-1 rounded-full bg-black/70 text-white hover:bg-red-600"
+                        title="Hapus Slide"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
               </div>
 
               {/* Pengaturan Running Text (Sekilas Info) */}

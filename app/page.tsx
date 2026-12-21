@@ -13,6 +13,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import AnnouncementTicker from "@/components/AnnouncementTicker";
+import HeroSlider from "@/components/HeroSlider";
 import TeacherCarousel from "@/components/TeacherCarousel";
 import { getPosts, getSchoolProfile, getTeachers } from "@/lib/firestore-data";
 import { getDriveImageUrl } from "@/lib/gdrive-urls";
@@ -64,104 +65,16 @@ export default async function HomePage() {
 
   return (
     <div>
-      {/* 1. Hero Section */}
-      <section className="relative overflow-hidden bg-[#0F2444] text-white">
-        {/* Foto Gedung Sekolah sebagai Background */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/hero-sekolah.jpg"
-          alt={`Gedung ${profile.schoolName}`}
-          className="absolute inset-0 w-full h-full object-cover object-center"
-        />
-        <div className="absolute inset-0 bg-[#0F2444]/50" />
-        <div className="relative z-10 w-full px-4 sm:px-6 lg:px-10 py-12 sm:py-20 lg:py-28">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-amber-300 text-xs font-semibold">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Website Resmi {profile.schoolName}</span>
-              </div>
-
-              <h1 className="text-3xl sm:text-5xl font-extrabold leading-tight tracking-tight">
-                Membangun Generasi{" "}
-                <span className="text-amber-300">Cerdas, Berkarakter,</span> dan
-                Berbudaya
-              </h1>
-
-              <p className="text-base sm:text-lg text-slate-200 max-w-2xl leading-relaxed">
-                Selamat datang di portal informasi resmi {profile.schoolName}.
-                Bersama tenaga pendidik berdedikasi, kami menghadirkan
-                lingkungan belajar yang ramah anak, inklusif, dan berprestasi.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-4 pt-2">
-                <Link
-                  href="/ppdb"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-amber-400 text-slate-950 font-bold text-sm hover:bg-amber-300 shadow-lg transition-all"
-                >
-                  <span>Info &amp; Daftar PPDB</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-                <Link
-                  href="/profil/visi-misi"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white/10 border border-white/25 text-white font-semibold text-sm hover:bg-white/20 transition-all"
-                >
-                  <span>Profil Sekolah</span>
-                </Link>
-              </div>
-            </div>
-
-            {/* Hero Visual Card */}
-            <div className="lg:col-span-5">
-              <div className="rounded-3xl bg-white/10 backdrop-blur-md border border-white/20 p-6 sm:p-8 shadow-2xl space-y-5">
-                <div className="flex items-center justify-between border-b border-white/15 pb-4">
-                  <div>
-                    <p className="text-xs uppercase tracking-wider text-amber-300 font-bold">
-                      Tahun Ajaran 2026/2027
-                    </p>
-                    <h2 className="text-xl font-bold text-white mt-0.5">
-                      Sekolah Ramah Anak
-                    </h2>
-                  </div>
-                  <span className="px-3 py-1 rounded-lg bg-emerald-500/25 border border-emerald-300/40 text-emerald-200 text-xs font-bold">
-                    Akreditasi {profile.stats.accreditation}
-                  </span>
-                </div>
-
-                <ul className="space-y-3 text-sm text-slate-100">
-                  <li className="flex items-start gap-3">
-                    <span className="w-6 h-6 rounded-full bg-amber-400 text-slate-950 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
-                      1
-                    </span>
-                    <span>
-                      Implementasi Kurikulum Merdeka yang berpihak pada potensi
-                      setiap peserta didik.
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <span className="w-6 h-6 rounded-full bg-amber-400 text-slate-950 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
-                      2
-                    </span>
-                    <span>
-                      Pembinaan karakter Pancasila, literasi harian, dan
-                      pelestarian budaya lokal.
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <span className="w-6 h-6 rounded-full bg-amber-400 text-slate-950 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
-                      3
-                    </span>
-                    <span>
-                      Layanan PPDB Online yang mudah, cepat, dan transparan bagi
-                      orang tua.
-                    </span>
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* 1. Hero Slider (Transisi kanan ke kiri tiap 10 detik, opacity overlay 0) */}
+      <HeroSlider
+        slides={
+          profile.heroSlides && profile.heroSlides.length > 0
+            ? profile.heroSlides
+            : ["/images/hero-sekolah.jpg"]
+        }
+        schoolName={profile.schoolName}
+        accreditation={profile.stats.accreditation}
+      />
 
       {/* 3. Sekilas Info / Pengumuman (Running Text) */}
       <AnnouncementTicker
