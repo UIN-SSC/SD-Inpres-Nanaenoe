@@ -42,7 +42,7 @@ export const DEFAULT_SCHOOL_PROFILE: SchoolProfile = {
     "Dengan semangat gotong royong antara tenaga pendidik, komite sekolah, dan pemerintah daerah, SD Inpres Nanaenoe terus berbenah meningkatkan mutu layanan pendidikan, sarana prasarana, serta pemanfaatan teknologi informasi.",
   ],
   backupDriveFolderId:
-    "https://drive.google.com/drive/folders/1DilYkCPQewbm3SnBPjT39aRwwDDTUg7T?usp=drive_link",
+    "https://drive.google.com/drive/folders/1OKnh1OQxPgq6vi8obwBif7Z6a0Il2L4A?usp=sharing",
   stats: {
     students: 186,
     teachers: 14,

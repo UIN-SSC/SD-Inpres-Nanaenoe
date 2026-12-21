@@ -342,10 +342,10 @@ export default function AdminDashboardPage() {
 
       const rawInput = (
         profile.backupDriveFolderId ||
-        "https://drive.google.com/drive/folders/1DilYkCPQewbm3SnBPjT39aRwwDDTUg7T"
+        "https://drive.google.com/drive/folders/1OKnh1OQxPgq6vi8obwBif7Z6a0Il2L4A"
       ).trim();
       const match = rawInput.match(/folders\/([a-zA-Z0-9_-]+)/);
-      const folderId = match ? match[1] : rawInput || "1DilYkCPQewbm3SnBPjT39aRwwDDTUg7T";
+      const folderId = match ? match[1] : rawInput || "1OKnh1OQxPgq6vi8obwBif7Z6a0Il2L4A";
       const scriptUrl = (profile.backupAppsScriptUrl ?? "").trim();
 
       if (db && (rawInput || scriptUrl)) {
