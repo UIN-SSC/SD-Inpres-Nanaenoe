@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Calendar, Tag } from "lucide-react";
+import ShareButtons from "@/components/ShareButtons";
 import { getPostBySlug } from "@/lib/firestore-data";
 import { getDriveImageUrl } from "@/lib/gdrive-urls";
 
@@ -68,6 +69,8 @@ export default async function BeritaDetailPage({
           <div className="border-t border-slate-100 pt-6 space-y-4 text-slate-700 leading-relaxed whitespace-pre-line">
             {post.content}
           </div>
+
+          <ShareButtons title={post.title} slug={post.slug} />
         </div>
       </div>
     </article>

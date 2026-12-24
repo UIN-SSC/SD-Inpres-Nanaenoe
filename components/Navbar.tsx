@@ -34,6 +34,8 @@ const AKADEMIK_LINKS = [
   { label: "Kalender Akademik", href: "/akademik/kalender" },
   { label: "Ekstrakurikuler", href: "/akademik/ekstrakurikuler" },
   { label: "Prestasi Siswa", href: "/akademik/prestasi" },
+  { label: "Tata Tertib & Jam Belajar", href: "/akademik/tata-tertib" },
+  { label: "Pusat Unduhan & Formulir", href: "/akademik/unduhan" },
 ];
 
 export default function Navbar({

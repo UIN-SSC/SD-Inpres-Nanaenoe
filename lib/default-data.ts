@@ -511,3 +511,12 @@ export const DEFAULT_CURRICULUM_PHASES: CurriculumPhase[] = [
     desc: "Pendalaman materi konseptual, projek P5 berbasis kearifan lokal, kemandirian belajar, dan kesiapan menuju jenjang SMP.",
   },
 ];
+
+export const DEFAULT_SCHOOL_RULES: string[] = [
+  "Siswa hadir di sekolah paling lambat pukul 07.15 WITA sebelum bel masuk berbunyi.",
+  "Mengenakan seragam sekolah lengkap, rapi, dan bersih sesuai jadwal hari yang ditetapkan.",
+  "Mengikuti apel pagi, doa bersama, serta gerakan literasi 15 menit sebelum pelajaran dimulai.",
+  "Menjaga kebersihan ruang kelas, halaman sekolah, serta membuang sampah pada tempatnya.",
+  "Bersikap sopan, menghormati guru, tenaga kependidikan, orang tua, dan menyayangi sesama teman.",
+  "Apabila berhalangan hadir karena sakit atau keperluan keluarga, orang tua wajib menginformasikan kepada wali kelas.",
+];

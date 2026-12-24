@@ -14,6 +14,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/akademik/kalender",
     "/akademik/ekstrakurikuler",
     "/akademik/prestasi",
+    "/akademik/tata-tertib",
+    "/akademik/unduhan",
     "/berita",
     "/galeri",
     "/ppdb",

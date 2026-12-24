@@ -19,6 +19,7 @@ import {
   DEFAULT_ACHIEVEMENTS,
   DEFAULT_CURRICULUM_PHASES,
   DEFAULT_EXTRACURRICULARS,
+  DEFAULT_SCHOOL_RULES,
 } from "@/lib/default-data";
 import type {
   Achievement,
@@ -37,6 +38,7 @@ import {
   Sparkles,
   Trash2,
   Trophy,
+  ShieldCheck,
   X,
 } from "lucide-react";
 
@@ -63,6 +65,13 @@ export default function AdminAkademikPage() {
   const [phaseLabel, setPhaseLabel] = useState("");
   const [phaseDesc, setPhaseDesc] = useState("");
   const [currMsg, setCurrMsg] = useState("");
+
+  // Form Tata Tertib & Jam Belajar
+  const [scheduleNote, setScheduleNote] = useState(
+    "Kegiatan belajar mengajar berlangsung Senin – Sabtu mulai pukul 07.30 WITA hingga selesai sesuai jenjang kelas masing-masing."
+  );
+  const [rulesText, setRulesText] = useState(DEFAULT_SCHOOL_RULES.join("\n"));
+  const [rulesMsg, setRulesMsg] = useState("");
 
   // Form Prestasi
   const [editAchId, setEditAchId] = useState<string | null>(null);
@@ -96,6 +105,8 @@ export default function AdminAkademikPage() {
         if (pData.curriculumSubtitle) setCurrSubtitle(pData.curriculumSubtitle);
         if (pData.curriculumSubjects) setCurrSubjects(pData.curriculumSubjects);
         if (pData.curriculumPhases?.length) setPhases(pData.curriculumPhases);
+        if (pData.schoolScheduleNote) setScheduleNote(pData.schoolScheduleNote);
+        if (pData.schoolRules?.length) setRulesText(pData.schoolRules.join("\n"));
       }
 
       setAchievements(
@@ -187,6 +198,30 @@ export default function AdminAkademikPage() {
       { merge: true }
     );
     setCurrMsg("Fase Kurikulum berhasil dihapus.");
+  }
+
+  async function handleSaveRules(e: FormEvent) {
+    e.preventDefault();
+    if (!db) return;
+    setSaving(true);
+    setRulesMsg("");
+    try {
+      const cleanedRules = rulesText
+        .split("\n")
+        .map((r) => r.trim())
+        .filter((r) => r.length > 0);
+      await setDoc(
+        doc(db, "settings", "school_profile"),
+        {
+          schoolScheduleNote: scheduleNote,
+          schoolRules: cleanedRules,
+        },
+        { merge: true }
+      );
+      setRulesMsg("Tata Tertib & Jam Belajar berhasil disimpan.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   function resetAchForm() {
@@ -719,6 +754,60 @@ export default function AdminAkademikPage() {
               </div>
             ))}
           </div>
+        </div>
+        {/* Kelola Tata Tertib & Jam Belajar */}
+        <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-5">
+          <div className="flex items-center gap-2.5">
+            <ShieldCheck className="w-5 h-5 text-[#13315C]" />
+            <div>
+              <h2 className="text-xl font-extrabold text-[#13315C]">
+                Kelola Tata Tertib &amp; Jam Belajar
+              </h2>
+              <p className="text-xs text-slate-500">
+                Tampil pada halaman publik Tata Tertib &amp; Jam Belajar.
+              </p>
+            </div>
+          </div>
+
+          {rulesMsg && (
+            <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <span>{rulesMsg}</span>
+            </div>
+          )}
+
+          <form onSubmit={handleSaveRules} className="space-y-3">
+            <div>
+              <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
+                Keterangan Jam Belajar
+              </label>
+              <input
+                type="text"
+                value={scheduleNote}
+                onChange={(e) => setScheduleNote(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
+                Poin Tata Tertib Siswa (1 baris = 1 poin)
+              </label>
+              <textarea
+                rows={5}
+                value={rulesText}
+                onChange={(e) => setRulesText(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={saving}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#13315C] text-white font-bold text-xs hover:bg-[#0F2444] disabled:opacity-60"
+            >
+              <Save className="w-3.5 h-3.5" />
+              <span>Simpan Tata Tertib</span>
+            </button>
+          </form>
         </div>
       </div>
     </AdminAuthGuard>

@@ -163,6 +163,7 @@ export default function AdminDokumenPage() {
                   <option value="kalender">Kalender Akademik</option>
                   <option value="kurikulum">Kurikulum</option>
                   <option value="ppdb">Brosur / Formulir PPDB</option>
+                  <option value="umum">Dokumen &amp; Formulir Umum (Unduhan)</option>
                 </select>
               </div>
             </div>

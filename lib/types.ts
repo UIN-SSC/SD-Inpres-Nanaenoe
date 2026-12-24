@@ -70,6 +70,8 @@ export interface SchoolProfile {
   curriculumSubtitle?: string;
   curriculumPhases?: CurriculumPhase[];
   curriculumSubjects?: string;
+  schoolRules?: string[];
+  schoolScheduleNote?: string;
   heroSlides?: string[];
   backupDriveFolderId?: string;
   backupAppsScriptUrl?: string;
@@ -121,7 +123,7 @@ export interface GalleryAlbum {
 export interface SchoolDocument {
   id: string;
   title: string;
-  category: "kalender" | "kurikulum" | "ppdb";
+  category: "kalender" | "kurikulum" | "ppdb" | "umum";
   driveFileId: string;
   updatedAt: string;
 }
